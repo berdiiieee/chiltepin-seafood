@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../context/Preferencias';
+import { fotoProps } from '../utils/imagen';
 
 /**
  * Carrusel accesible con fundido suave, pausa/play, flechas, swipe y una barra de progreso
@@ -11,6 +12,7 @@ import { useT } from '../context/Preferencias';
  * images: [{ src, alt }] (o strings) · variant: 'fade' | 'slide'
  * priority: la primera imagen se carga con fetchpriority="high" (solo en el hero)
  * startDelay: ms extra antes del primer cambio (para que dos carruseles no cambien a la vez)
+ * sizes: ancho que ocupa en pantalla (atributo `sizes` del <img>; el navegador elige el WebP según él)
  */
 const Carousel = ({
   images,
@@ -20,6 +22,7 @@ const Carousel = ({
   className = '',
   priority = false,
   startDelay = 0,
+  sizes = '100vw',
   children,
 }) => {
   const slides = images.map(img => (typeof img === 'string' ? { src: img, alt: '' } : img));
@@ -133,7 +136,7 @@ const Carousel = ({
             aria-label={t('carrusel.nDe', { n: i + 1, total: count })}
           >
             <img
-              src={s.src}
+              {...fotoProps(s.src, sizes)}
               alt={s.alt || ''}
               loading={priority && i === 0 ? 'eager' : 'lazy'}
               fetchPriority={priority && i === 0 ? 'high' : undefined}

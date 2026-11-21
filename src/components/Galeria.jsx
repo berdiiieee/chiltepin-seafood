@@ -3,13 +3,14 @@ import { createPortal } from 'react-dom';
 import { useT } from '../context/Preferencias';
 import { useEsMovil } from '../hooks/useEsMovil';
 import VideoLoop from './VideoLoop';
+import { fotoProps, fotoGrande } from '../utils/imagen';
 
 // Cada elemento es la URL de una foto o un video corto: { video, poster }
 const esVideo = m => typeof m === 'object' && m !== null && !!m.video;
 const clave = m => (esVideo(m) ? m.video : m);
 const Medio = ({ m, alt }) => (esVideo(m)
   ? <VideoLoop src={m.video} poster={m.poster} />
-  : <img src={m} alt={alt} loading="lazy" decoding="async" />);
+  : <img {...fotoProps(m, '(max-width: 700px) 80vw, 30vw')} alt={alt} loading="lazy" decoding="async" />);
 
 // Mosaico con personalidad: tres columnas escalonadas con fotos de distinto tamaño y visor a
 // pantalla completa al hacer clic (se monta en document.body para que `fixed` no dependa de .pagina).
@@ -117,7 +118,7 @@ export default function Galeria({ fotos, etiqueta: etiquetaProp, altBase: altBas
           <button type="button" className="visor-nav prev" onClick={(e) => { e.stopPropagation(); ir(-1); }} aria-label={t('galeria.anterior')}>‹</button>
           {esVideo(fotos[abierta])
             ? <video className="visor-img" src={fotos[abierta].video} poster={fotos[abierta].poster} autoPlay muted loop playsInline onClick={(e) => e.stopPropagation()} />
-            : <img className="visor-img" src={fotos[abierta]} alt={`${altBase} ${abierta + 1}`} onClick={(e) => e.stopPropagation()} />}
+            : <img className="visor-img" src={fotoGrande(fotos[abierta])} alt={`${altBase} ${abierta + 1}`} onClick={(e) => e.stopPropagation()} />}
           <button type="button" className="visor-nav next" onClick={(e) => { e.stopPropagation(); ir(1); }} aria-label={t('galeria.siguiente')}>›</button>
           <span className="visor-cuenta">{abierta + 1} / {total}</span>
         </div>,

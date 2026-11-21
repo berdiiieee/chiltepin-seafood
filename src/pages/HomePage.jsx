@@ -32,6 +32,7 @@ const SucursalCard = ({ s, desfase }) => {
         className="cx-card"
         label={t('comun.fotosDe', { nombre: s.nombre })}
         startDelay={desfase}
+        sizes="(max-width: 700px) 100vw, 50vw"
         images={fotos.map((src, i) => ({ src, alt: i === 0 ? t('comun.fachadaDe', { nombre: s.nombre }) : t('comun.fotoN', { nombre: s.nombre, n: i + 1 }) }))}
       />
       <div className="suc-tile-info">

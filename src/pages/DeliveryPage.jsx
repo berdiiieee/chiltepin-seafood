@@ -8,6 +8,7 @@ import { useT } from '../context/Preferencias';
 import { useCarrito } from '../context/Carrito';
 import { useDomicilio } from '../hooks/useDomicilio';
 import { formatoHora } from '../utils/horario';
+import { fotoProps } from '../utils/imagen';
 
 // Mismo trazo que los sellos de "Del mar a tu mesa" y del detalle de sucursal.
 const trazo = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' };
@@ -54,7 +55,7 @@ const SoloApps = ({ t }) => (
       </p>
     </div>
     <div className="delivery-foto reveal reveal-up delay-2">
-      <img src="/img/menu/img_menu.jpg" alt={t('domicilio.fotoAlt')} />
+      <img {...fotoProps('/img/menu/img_menu.jpg', '(max-width: 900px) 100vw, 50vw')} alt={t('domicilio.fotoAlt')} />
     </div>
   </section>
 );
@@ -130,7 +131,7 @@ const ConPedidos = () => {
         </div>
 
         <div className="delivery-foto reveal reveal-up delay-2">
-          <img src="/img/menu/img_menu.jpg" alt={t('domicilio.fotoAlt')} />
+          <img {...fotoProps('/img/menu/img_menu.jpg', '(max-width: 900px) 100vw, 50vw')} alt={t('domicilio.fotoAlt')} />
         </div>
       </section>
 
