@@ -66,12 +66,17 @@ export function horasDeReservacion() {
   return horas;
 }
 
-/** Fecha de hoy YYYY-MM-DD según la hora LOCAL del visitante (no UTC). */
-export function hoyLocal() {
-  const d = new Date();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
+/** "2026-11-21" + 60 días -> "2027-01-20". Se calcula en UTC para que el horario de verano no mueva el día. */
+export function sumarDias(fechaIso, dias) {
+  const [y, m, d] = fechaIso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + dias)).toISOString().slice(0, 10);
+}
+
+/** "2026-11-21" + 18 meses -> "2028-05-21"; si el mes no tiene ese día, el último del mes (31 ene + 1 = 28/29 feb). */
+export function sumarMeses(fechaIso, meses) {
+  const [y, m, d] = fechaIso.split('-').map(Number);
+  const ultimoDia = new Date(Date.UTC(y, m - 1 + meses + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + meses, Math.min(d, ultimoDia))).toISOString().slice(0, 10);
 }
 
 /** "2026-11-18" -> "miércoles 18 de noviembre" (en inglés: "Wednesday, November 18") */

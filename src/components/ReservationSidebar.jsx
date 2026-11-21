@@ -6,7 +6,7 @@ import Campo from './Campo';
 import AvisoFormulario from './AvisoFormulario';
 import AvisoEspera from './AvisoEspera';
 import { SUCURSALES, RESERVACIONES, TELEFONO, TELEFONO_LINK, CORREO_CONTACTO, buscarSucursal } from '../config/negocio';
-import { ahoraEnDurango, aMinutos, formatoHora, formatoFechaLarga, horasDeReservacion } from '../utils/horario';
+import { ahoraEnDurango, aMinutos, formatoHora, formatoFechaLarga, horasDeReservacion, sumarDias } from '../utils/horario';
 import { useT } from '../context/Preferencias';
 
 const PERSONAS = Array.from({ length: RESERVACIONES.maxPersonasEnLinea }, (_, i) => String(i + 1));
@@ -131,6 +131,11 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
     // El "min" del input solo limita el calendario; una fecha escrita a mano puede ser de ayer
     if (value && value < ahoraEnDurango().fecha) {
       setError('fecha', t('reservas.errFechaPasada'));
+      setFecha('');
+      return;
+    }
+    if (value && value > sumarDias(ahoraEnDurango().fecha, RESERVACIONES.maxDiasAdelante)) {
+      setError('fecha', t('reservas.errFechaLejana', { dias: RESERVACIONES.maxDiasAdelante }));
       setFecha('');
       return;
     }
@@ -319,6 +324,7 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
                         className="res-fecha-otra"
                         aria-label={t('reservas.fecha')}
                         min={ahora.fecha}
+                        max={sumarDias(ahora.fecha, RESERVACIONES.maxDiasAdelante)}
                         value={fecha}
                         onChange={e => onFecha(e.target.value)}
                       />

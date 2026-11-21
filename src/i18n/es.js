@@ -309,6 +309,7 @@ const es = {
     placeholder: 'Motivo del evento, restricciones alimenticias…',
     errFecha: 'Elige la fecha del evento.',
     errFechaPasada: 'La fecha no puede ser anterior a hoy.',
+    errFechaLejana: 'Cotizamos en línea hasta {meses} meses antes; para una fecha más lejana, llámanos al {telefono}.',
     errInvitados: 'Escribe cuántos invitados esperas.',
     errPocos: 'Para menos de {min} personas, mejor aparta una mesa.',
     errMuchos: 'Para un grupo así de grande, llámanos al {telefono} y lo platicamos.',
@@ -359,6 +360,7 @@ const es = {
     otraFecha: 'Otra fecha',
     sinHorasHoy: 'Hoy ya no hay horarios. Elige otro día.',
     errFechaPasada: 'Esa fecha ya pasó. Elige otro día.',
+    errFechaLejana: 'Reservamos con hasta {dias} días de anticipación. Elige una fecha más cercana.',
     errHoraPasada: 'Esa hora ya pasó. Elige otra.',
   },
   // Pedidos a domicilio propios (VITE_PEDIDOS). Ver docs/BACKEND.md, sección 7.

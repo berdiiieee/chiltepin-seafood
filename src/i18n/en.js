@@ -337,6 +337,7 @@ const en = {
     placeholder: 'Occasion, dietary restrictions…',
     errFecha: 'Pick the date of the event.',
     errFechaPasada: 'The date can’t be in the past.',
+    errFechaLejana: 'We quote online up to {meses} months ahead; for a later date, call us at {telefono}.',
     errInvitados: 'Tell us how many guests you expect.',
     errPocos: 'For fewer than {min} people, better book a table.',
     errMuchos: 'For a group that big, call us at {telefono} and we’ll talk it over.',
@@ -387,6 +388,7 @@ const en = {
     otraFecha: 'Another date',
     sinHorasHoy: 'No more times today. Pick another day.',
     errFechaPasada: 'That date has already passed. Pick another day.',
+    errFechaLejana: 'We take reservations up to {dias} days ahead. Pick a closer date.',
     errHoraPasada: 'That time has already passed. Pick another one.',
   },
   pedido: {

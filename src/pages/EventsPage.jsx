@@ -7,8 +7,8 @@ import AvisoEspera from '../components/AvisoEspera';
 import { post } from '../api/client';
 import { mensajeError } from '../api/errores';
 import { conIdioma } from '../config/api';
-import { hoyLocal } from '../utils/horario';
-import { SUCURSALES, TELEFONO } from '../config/negocio';
+import { ahoraEnDurango, sumarMeses } from '../utils/horario';
+import { SUCURSALES, TELEFONO, EVENTOS_MAX_MESES } from '../config/negocio';
 import { useT } from '../context/Preferencias';
 import { soloDigitos, telefonoValido } from '../utils/telefono';
 
@@ -80,6 +80,9 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
   const [enviado, setEnviado] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState('');
   const { t, idioma } = useT();
+  // "Hoy" en Durango (no en el reloj del visitante, que puede estar en otro huso horario)
+  const hoy = ahoraEnDurango().fecha;
+  const maxFecha = sumarMeses(hoy, EVENTOS_MAX_MESES);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -93,7 +96,8 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
     if (!telefonoValido(soloDigitos(form.telefono))) err.telefono = t('formularios.errTelefonoValido');
     if (!EMAIL_RE.test(form.email.trim())) err.email = t('formularios.errCorreo');
     if (!form.fecha) err.fecha = t('eventos.errFecha');
-    else if (form.fecha < hoyLocal()) err.fecha = t('eventos.errFechaPasada');
+    else if (form.fecha < hoy) err.fecha = t('eventos.errFechaPasada');
+    else if (form.fecha > maxFecha) err.fecha = t('eventos.errFechaLejana', { meses: EVENTOS_MAX_MESES, telefono: TELEFONO });
     const n = Number(form.invitados);
     if (!form.invitados || !Number.isInteger(n) || n < 1) err.invitados = t('eventos.errInvitados');
     else if (n < MIN_INVITADOS) err.invitados = t('eventos.errPocos', { min: MIN_INVITADOS });
@@ -162,7 +166,7 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
         <input type="email" name="email" maxLength={255} autoComplete="email" value={form.email} onChange={handleChange} />
       </Campo>
       <Campo id="ev-fecha" label={t('eventos.fecha')} error={errores.fecha}>
-        <input type="date" name="fecha" min={hoyLocal()} value={form.fecha} onChange={handleChange} />
+        <input type="date" name="fecha" min={hoy} max={maxFecha} value={form.fecha} onChange={handleChange} />
       </Campo>
       <Campo id="ev-inv" label={t('eventos.invitados')} error={errores.invitados}>
         <input type="number" name="invitados" min={MIN_INVITADOS} max={MAX_INVITADOS} inputMode="numeric" value={form.invitados} onChange={handleChange} />
