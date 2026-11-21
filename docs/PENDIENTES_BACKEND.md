@@ -2,7 +2,13 @@
 
 Lo que salió de la revisión técnica del sitio (noviembre 2026) y le toca al backend o al panel. El contrato
 completo de cada endpoint está en [`BACKEND.md`](BACKEND.md); aquí solo va lo que falta, por prioridad, con cómo
-comprobarlo. Cuando algo quede listo, márcalo con `[x]` y la fecha.
+comprobarlo.
+
+**Quién y cómo:** el backend y el panel son de Alerion (AlerionMx); el sitio (front) es de Emilio (berdiiieee).
+- Al resolver un punto, márcalo con `[x]` y la fecha (en un PR, como todo lo demás) y avisa: varios puntos
+  destraban algo del sitio (p. ej. encender Turnstile o publicar con el dominio real).
+- Si cambia algo del contrato (campos, mensajes, códigos de respuesta), actualiza también `BACKEND.md`.
+- Cada punto dice qué hace ya el sitio, para que sepas qué te va a llegar.
 
 La zona horaria del negocio es la de Durango: `America/Monterrey` (sin horario de verano). Todas las reglas de
 "hoy" y "ya pasó" deben usar esa zona, no la del servidor (Render corre en UTC).
@@ -61,14 +67,32 @@ La zona horaria del negocio es la de Durango: `America/Monterrey` (sin horario d
 
 - [ ] **Boletín: correo ya suscrito** → `409` con "Este correo ya está suscrito" (o `200` sin duplicar).
 
-- [ ] **Antibots en los formularios públicos.** El sitio va a agregar (siguiente fase) un campo trampa, que no
-  necesita nada del backend, y Cloudflare Turnstile en reservas, contacto, eventos y boletín. Turnstile solo sirve
-  si el backend revisa el token:
-  - Leer la cabecera `CF-Turnstile-Token` y verificarla con
-    `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` (`secret` + `response` + `remoteip`).
-  - Si no es válido, `400` con "No pudimos comprobar que no eres un robot. Intenta de nuevo."
-  - Cada token sirve una sola vez; el sitio pide uno nuevo en cada intento.
-  - Avisar cuándo esté listo para encender la llave pública (`VITE_TURNSTILE_SITE_KEY`) en Vercel.
+- [ ] **Antibots (Cloudflare Turnstile) en los formularios públicos.** El sitio lo deja listo en la siguiente fase,
+  pero **apagado**: mientras no esté la llave pública `VITE_TURNSTILE_SITE_KEY` en Vercel, no se muestra nada ni se
+  manda ninguna cabecera y todo sigue como hoy. Se enciende cuando el backend ya valide el token.
+  - **Endpoints:** `POST /api/reservas`, `/api/contacto`, `/api/catering` y `/api/boletin` (y `/api/pedidos`
+    cuando se enciendan los pedidos).
+  - **Lo que llega:** la cabecera `CF-Turnstile-Token: <token>`, junto al mismo JSON de siempre (el cuerpo no
+    cambia). Tiene que estar permitida en el CORS (ver §1).
+  - **Qué hacer:** verificar el token en `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` con
+    `secret` (llave secreta en una variable de entorno de Render, p. ej. `TURNSTILE_SECRET_KEY`; nunca en el
+    código), `response` (el token) y `remoteip` (opcional). Si `success` no es `true`, o falta la cabecera una vez
+    encendido, responder `400` con `"No pudimos comprobar que no eres un robot. Intenta de nuevo."` sin guardar
+    nada.
+  - Cada token sirve **una sola vez**; el sitio pide uno nuevo en cada intento.
+  - **Llaves de prueba de Cloudflare** (no necesitan cuenta): llave pública que siempre pasa
+    `1x00000000000000000000AA`; secreta que siempre pasa `1x0000000000000000000000000000000AA`; secreta que siempre
+    falla `2x0000000000000000000000000000000AA`. Con la secreta de prueba, cualquier token es válido:
+    ```sh
+    curl -s https://challenges.cloudflare.com/turnstile/v0/siteverify \
+      -d secret=1x0000000000000000000000000000000AA -d response=XXXX.DUMMY.TOKEN.XXXX
+    # {"success":true,...}
+    ```
+  - **Orden para encenderlo:** (1) el backend valida y se despliega en Render, (2) avisas, (3) el front pone la
+    llave pública en Vercel. Si se invierte el orden, no se rompe nada: el backend solo recibiría una cabecera
+    que todavía no revisa.
+  - **Campo trampa:** el sitio también tendrá un campo oculto que solo llenan los bots; se revisa en el navegador y
+    **nunca se manda** (el backend rechaza campos desconocidos), así que no hay que hacer nada.
   - Mientras tanto, mantener el límite de intentos por IP (`429`), que hoy funciona.
 
 - [ ] **Panel de administración: revisar que no inserte HTML sin escapar.** El panel viejo del repo armaba HTML con
@@ -96,3 +120,17 @@ El contrato está en `BACKEND.md` §7. De la revisión quedaron estos puntos que
 - Reservaciones con cupo por horario (el sitio mostraría solo horas con lugar) y confirmación por correo con
   enlace para cancelar.
 - Un monitor de disponibilidad del backend (avisa si se cae).
+- [ ] **Reportes de la política de seguridad (CSP), prioridad baja.** El sitio tiene una CSP en modo de prueba
+  (`Content-Security-Policy-Report-Only` en `vercel.json`) que todavía no manda los reportes a ningún lado. Para
+  revisarla antes de activarla hace falta un lugar que los reciba:
+  - `POST /api/csp-report` que acepte `application/csp-report` y `application/reports+json`, solo registre lo que
+    llega (log), responda `204` y tenga límite de intentos. No guarda datos personales.
+  - O un servicio externo; en ese caso, avisar la URL para ponerla en `vercel.json`.
+
+---
+
+## Lo que NO necesita del backend
+
+Para que no tengas que esperar nada de esto: la carga de Instagram al bajar, la nueva salida de la pantalla de
+bienvenida, la carga por partes de las páginas de pedidos, el contraste de colores y el SEO (títulos y
+descripciones por página, imagen para compartir, sitemap, datos del restaurante para Google) son solo del sitio.
