@@ -2169,3 +2169,8 @@ header .dropdown-separador { display: block; padding: 10px 18px 4px; margin-top:
 .pantalla-error-tels a { color: var(--text-color); text-decoration: none; border-bottom: 1px solid var(--accent-color); margin-left: 6px; }
 /* El botón "Recargar" se ve igual que el enlace de al lado (solo se quitan los bordes y el fondo de botón) */
 .pantalla-error button.link-flecha { background: none; border: 0; border-bottom: 1px solid var(--accent-color); padding: 0 0 4px; font-size: inherit; cursor: pointer; }
+
+/* === Antibots (src/components/Antibots.jsx): el campo trampa queda fuera de pantalla y fuera del orden de
+   tabulación; Turnstile (solo con llave) ocupa todo el ancho si el formulario es una rejilla === */
+.campo-trampa { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.event-form .turnstile { grid-column: 1 / -1; }

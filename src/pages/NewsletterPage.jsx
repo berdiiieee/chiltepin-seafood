@@ -2,11 +2,13 @@ import { useRef, useState } from 'react';
 import CabeceraPagina from '../components/CabeceraPagina';
 import Campo from '../components/Campo';
 import AvisoFormulario from '../components/AvisoFormulario';
+import Antibots from '../components/Antibots';
 import AvisoEspera from '../components/AvisoEspera';
 import { post } from '../api/client';
 import { mensajeError } from '../api/errores';
 import { conIdioma } from '../config/api';
 import { useT } from '../context/Preferencias';
+import { useAntibot } from '../hooks/useAntibot';
 import { soloDigitos, telefonoValido } from '../utils/telefono';
 
 const VACIO = { nombre: '', email: '', telefono: '' };
@@ -26,6 +28,7 @@ const NewsletterPage = () => {
   const [form, setForm] = useState(VACIO);
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
+  const bot = useAntibot();
   const enviandoRef = useRef(false); // candado: el estado tarda un render; dos clics rápidos no mandan dos veces
   const [enviado, setEnviado] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState('');
@@ -46,6 +49,8 @@ const NewsletterPage = () => {
     if (form.telefono.trim() && !telefonoValido(telefono)) err.telefono = t('formularios.errTelefono');
     setErrores(err);
     if (Object.keys(err).length) return;
+    // Campo trampa lleno = bot: se muestra el éxito y no se envía nada
+    if (bot.esBot()) { setEnviado(true); setForm(VACIO); return; }
 
     enviandoRef.current = true;
     setEnviando(true);
@@ -55,7 +60,7 @@ const NewsletterPage = () => {
         nombre: form.nombre.trim() || undefined,
         email: form.email.trim(),
         telefono: telefono || undefined,
-      }, idioma));
+      }, idioma), bot.cabeceras());
       setEnviado(true);
       setForm(VACIO);
     } catch (error) {
@@ -63,6 +68,7 @@ const NewsletterPage = () => {
     } finally {
       enviandoRef.current = false;
       setEnviando(false);
+      bot.reiniciar();
     }
   };
 
@@ -112,6 +118,7 @@ const NewsletterPage = () => {
               </Campo>
               <div className="full-width">
                 <AvisoFormulario datos={t('boletin.avisoDatos')} finalidad={t('boletin.avisoFinalidad')} />
+                <Antibots bot={bot} />
                 {errorEnvio && <p className="form-error-envio" role="alert">{errorEnvio}</p>}
                 <AvisoEspera activo={enviando} />
                 <div className="form-abierto-acciones">

@@ -5,9 +5,11 @@ import { conIdioma } from '../config/api';
 import Campo from './Campo';
 import AvisoFormulario from './AvisoFormulario';
 import AvisoEspera from './AvisoEspera';
+import Antibots from './Antibots';
 import { SUCURSALES, RESERVACIONES, TELEFONO, TELEFONO_LINK, CORREO_CONTACTO, buscarSucursal } from '../config/negocio';
 import { ahoraEnDurango, aMinutos, formatoHora, formatoFechaLarga, horasDeReservacion, sumarDias, ultimoDiaReservable } from '../utils/horario';
 import { useT } from '../context/Preferencias';
+import { useAntibot } from '../hooks/useAntibot';
 
 const PERSONAS = Array.from({ length: RESERVACIONES.maxPersonasEnLinea }, (_, i) => String(i + 1));
 const MAS = `${RESERVACIONES.maxPersonasEnLinea + 1}+`;
@@ -52,6 +54,7 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
   const [email, setEmail] = useState('');
   const [errors, setErrors] = useState({});
   const [enviando, setEnviando] = useState(false);
+  const bot = useAntibot();
   const enviandoRef = useRef(false); // candado: el estado tarda un render; dos clics rápidos no mandan dos veces
   const [errorEnvio, setErrorEnvio] = useState('');
   const panelRef = useRef(null);
@@ -179,6 +182,8 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) e.email = t('reservas.errCorreo');
     setErrors(e);
     if (Object.keys(e).length > 0) return;
+    // Campo trampa lleno = bot: se muestra la confirmación y no se envía nada
+    if (bot.esBot()) { setStep(3); return; }
 
     enviandoRef.current = true;
     setEnviando(true);
@@ -192,13 +197,14 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
         hora,
         personas: Number(personas),
         sucursal,
-      }, idioma));
+      }, idioma), bot.cabeceras());
       setStep(3);
     } catch (err) {
       setErrorEnvio(mensajeError(err, t, idioma, { telefono: buscarSucursal(sucursal)?.telefono || TELEFONO }));
     } finally {
       enviandoRef.current = false;
       setEnviando(false);
+      bot.reiniciar();
     }
   };
 
@@ -371,6 +377,7 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
                     <div className="full-width">
                       <AvisoFormulario datos={t('reservas.avisoDatos')} finalidad={t('reservas.avisoFinalidad')} />
                     </div>
+                    <Antibots bot={bot} />
                   </form>
                 </>
               )}

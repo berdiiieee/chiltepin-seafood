@@ -4,12 +4,14 @@ import CabeceraPagina from '../components/CabeceraPagina';
 import Campo from '../components/Campo';
 import AvisoFormulario from '../components/AvisoFormulario';
 import AvisoEspera from '../components/AvisoEspera';
+import Antibots from '../components/Antibots';
 import CorreoLink from '../components/CorreoLink';
 import { post } from '../api/client';
 import { mensajeError } from '../api/errores';
 import { conIdioma } from '../config/api';
 import { SUCURSALES, TELEFONO, CORREO_CONTACTO, whatsappLink } from '../config/negocio';
 import { useT } from '../context/Preferencias';
+import { useAntibot } from '../hooks/useAntibot';
 import { soloDigitos, telefonoValido } from '../utils/telefono';
 
 // Valores que acepta el backend en `tipoMensaje` (se envían en español; en pantalla se traducen)
@@ -28,6 +30,7 @@ const ContactPage = () => {
   const [formData, setFormData] = useState(VACIO);
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
+  const bot = useAntibot();
   const enviandoRef = useRef(false); // candado: el estado tarda un render; dos clics rápidos no mandan dos veces
   const [enviado, setEnviado] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState('');
@@ -51,6 +54,8 @@ const ContactPage = () => {
     if (formData.mensaje.trim().length < 10) err.mensaje = t('contacto.errMensaje');
     setErrores(err);
     if (Object.keys(err).length) return;
+    // Campo trampa lleno = bot: se muestra el éxito y no se envía nada
+    if (bot.esBot()) { setEnviado(true); setFormData(VACIO); return; }
 
     enviandoRef.current = true;
     setEnviando(true);
@@ -62,7 +67,7 @@ const ContactPage = () => {
         email: formData.email.trim(),
         tipoMensaje: formData.tipo,
         mensaje: formData.mensaje.trim(),
-      }, idioma));
+      }, idioma), bot.cabeceras());
       setEnviado(true);
       setFormData(VACIO);
     } catch (error) {
@@ -70,6 +75,7 @@ const ContactPage = () => {
     } finally {
       enviandoRef.current = false;
       setEnviando(false);
+      bot.reiniciar();
     }
   };
 
@@ -143,6 +149,7 @@ const ContactPage = () => {
               </Campo>
               <div className="full-width">
                 <AvisoFormulario datos={t('contacto.avisoDatos')} finalidad={t('contacto.avisoFinalidad')} />
+                <Antibots bot={bot} />
                 {errorEnvio && <p className="form-error-envio" role="alert">{errorEnvio}</p>}
                 <AvisoEspera activo={enviando} />
                 <div className="form-abierto-acciones">

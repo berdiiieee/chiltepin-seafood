@@ -20,9 +20,11 @@ function cargar() {
   return carga;
 }
 
-export default function Turnstile({ onToken }) {
+// `reinicio` es un contador: al subir, el widget se reinicia y pide un token nuevo (cada token sirve una vez).
+export default function Turnstile({ onToken, reinicio = 0 }) {
   const { idioma, tema } = useT();
   const caja = useRef(null);
+  const widget = useRef(null);
   const cb = useRef(onToken);
   cb.current = onToken;
 
@@ -41,9 +43,21 @@ export default function Turnstile({ onToken }) {
         'expired-callback': () => cb.current(''),
         'error-callback': () => cb.current(''),
       });
+      widget.current = id;
     }).catch(() => {});
-    return () => { vivo = false; if (id != null) window.turnstile?.remove(id); };
+    return () => {
+      vivo = false;
+      if (id != null) window.turnstile?.remove(id);
+      widget.current = null;
+      cb.current('');
+    };
   }, [idioma, tema]);
+
+  useEffect(() => {
+    if (!reinicio || widget.current == null) return;
+    cb.current('');
+    window.turnstile?.reset(widget.current);
+  }, [reinicio]);
 
   if (!TURNSTILE_SITE_KEY) return null;
   return <div ref={caja} className="turnstile" />;

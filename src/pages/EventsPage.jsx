@@ -4,12 +4,14 @@ import BandaFoto from '../components/BandaFoto';
 import Campo from '../components/Campo';
 import AvisoFormulario from '../components/AvisoFormulario';
 import AvisoEspera from '../components/AvisoEspera';
+import Antibots from '../components/Antibots';
 import { post } from '../api/client';
 import { mensajeError } from '../api/errores';
 import { conIdioma } from '../config/api';
 import { ahoraEnDurango, sumarMeses } from '../utils/horario';
 import { SUCURSALES, TELEFONO, EVENTOS_MAX_MESES } from '../config/negocio';
 import { useT } from '../context/Preferencias';
+import { useAntibot } from '../hooks/useAntibot';
 import { soloDigitos, telefonoValido } from '../utils/telefono';
 
 // Límites de invitados. El backend acepta 10–500; por ahora el dueño quiere tope de 100
@@ -76,6 +78,7 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
   const [form, setForm] = useState(VACIO);
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
+  const bot = useAntibot();
   const enviandoRef = useRef(false); // candado: el estado tarda un render; dos clics rápidos no mandan dos veces
   const [enviado, setEnviado] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState('');
@@ -111,6 +114,8 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
     const err = validar();
     setErrores(err);
     if (Object.keys(err).length) return;
+    // Campo trampa lleno = bot: se muestra el éxito y no se envía nada
+    if (bot.esBot()) { setEnviado(true); setForm(VACIO); return; }
 
     enviandoRef.current = true;
     setEnviando(true);
@@ -124,7 +129,7 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
         personas: Number(form.invitados),
         tipoEvento: ev.tipoEvento,
         detalles: form.comentarios.trim() || undefined,
-      }, idioma));
+      }, idioma), bot.cabeceras());
       setEnviado(true);
       setForm(VACIO);
     } catch (error) {
@@ -132,6 +137,7 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
     } finally {
       enviandoRef.current = false;
       setEnviando(false);
+      bot.reiniciar();
     }
   };
 
@@ -176,6 +182,7 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
       </Campo>
       <div className="full-width form-abierto-pie">
         <AvisoFormulario datos={t('eventos.avisoDatos')} finalidad={t('eventos.avisoFinalidad')} />
+        <Antibots bot={bot} />
         {errorEnvio && <p className="form-error-envio" role="alert">{errorEnvio}</p>}
         <AvisoEspera activo={enviando} />
         <div className="form-abierto-acciones">
