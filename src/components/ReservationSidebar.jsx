@@ -415,8 +415,8 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
             </button>
           )}
           {step === 2 && !grupoGrande && (
-            <button type="submit" form="res-form" className="btn-principal" disabled={enviando}>
-              {enviando ? t('formularios.enviando') : t('reservas.confirmar')}
+            <button type="submit" form="res-form" className="btn-principal" disabled={enviando || bot.esperando}>
+              {enviando ? t('formularios.enviando') : bot.esperando ? t('formularios.verificando') : t('reservas.confirmar')}
             </button>
           )}
           {(step === 3 || (step === 2 && grupoGrande)) && (

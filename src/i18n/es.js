@@ -194,6 +194,7 @@ const es = {
     correo: 'Correo electrónico',
     opcional: '(opcional)',
     enviando: 'Enviando…',
+    verificando: 'Verificando…',
     errNombre: 'Escribe tu nombre.',
     errCorreo: 'Escribe un correo válido.',
     errTelefono: 'Escribe un teléfono de 10 dígitos.',

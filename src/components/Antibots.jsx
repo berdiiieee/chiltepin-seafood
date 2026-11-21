@@ -15,7 +15,7 @@ export default function Antibots({ bot }) {
           onChange={e => bot.ponerTrampa(e.target.value)}
         />
       </div>
-      <Turnstile onToken={bot.ponerToken} reinicio={bot.reinicio} />
+      <Turnstile onToken={bot.ponerToken} onFallo={bot.ponerFallo} reinicio={bot.reinicio} />
     </>
   );
 }

@@ -186,7 +186,7 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
         {errorEnvio && <p className="form-error-envio" role="alert">{errorEnvio}</p>}
         <AvisoEspera activo={enviando} />
         <div className="form-abierto-acciones">
-          <button type="submit" className="btn-principal" disabled={enviando}>{enviando ? t('formularios.enviando') : t('eventos.enviar')}</button>
+          <button type="submit" className="btn-principal" disabled={enviando || bot.esperando}>{enviando ? t('formularios.enviando') : bot.esperando ? t('formularios.verificando') : t('eventos.enviar')}</button>
           <p className="ev-grupo-chico">
             {t('eventos.menosDe', { min: MIN_INVITADOS })}{' '}
             <button type="button" className="ev-enlace" onClick={() => onReservationClick(null)}>{t('eventos.apartaMesa')} <span aria-hidden="true">→</span></button>

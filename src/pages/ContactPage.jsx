@@ -153,7 +153,7 @@ const ContactPage = () => {
                 {errorEnvio && <p className="form-error-envio" role="alert">{errorEnvio}</p>}
                 <AvisoEspera activo={enviando} />
                 <div className="form-abierto-acciones">
-                  <button type="submit" className="btn-principal" disabled={enviando}>{enviando ? t('formularios.enviando') : t('contacto.enviar')}</button>
+                  <button type="submit" className="btn-principal" disabled={enviando || bot.esperando}>{enviando ? t('formularios.enviando') : bot.esperando ? t('formularios.verificando') : t('contacto.enviar')}</button>
                 </div>
               </div>
             </form>

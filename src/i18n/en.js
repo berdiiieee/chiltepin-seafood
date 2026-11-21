@@ -225,6 +225,7 @@ const en = {
     correo: 'Email',
     opcional: '(optional)',
     enviando: 'Sending…',
+    verificando: 'Checking…',
     errNombre: 'Please enter your name.',
     errCorreo: 'Please enter a valid email.',
     errTelefono: 'Please enter a 10-digit phone number.',
