@@ -2129,3 +2129,30 @@ header .dropdown-separador { display: block; padding: 10px 18px 4px; margin-top:
 /* A domicilio: aviso discreto del envío propio (próximamente) */
 .delivery-pronto { display: flex; align-items: center; gap: 12px; margin: 22px 0 0; color: var(--text-muted); font-size: 0.98rem; font-style: italic; }
 .delivery-pronto svg { flex: none; color: var(--accent-color); }
+
+/* ======================================================================
+   PANTALLAS GRANDES (monitores de 27–32", 2560 px o más al 100%)
+   En la MacBook el contenido (1560 px) llena casi toda la pantalla; en un monitor de 2560 px quedaba una
+   columna angosta con mucho vacío a los lados. Desde ~2000 px todo crece en proporción: el texto (todo está
+   en rem) y los anchos de las columnas, hasta un 125% a 2560 px. Abajo de 2000 px nada cambia.
+   ====================================================================== */
+@media (min-width: 2000px) {
+  html { font-size: clamp(16px, 0.78vw, 20px); }
+  :root { --gutter: 3.5rem; --space-3: 1.5rem; --space-4: 2.5rem; --space-5: 4rem; }
+  .container, .hero-content, .menu-nav, .banda-frase { max-width: 97.5rem; }
+  .menu-container, .menu-estado { max-width: 87.5rem; }
+  .promos-grid { max-width: 68.75rem; }
+  .nosotros-texto { max-width: 33.75rem; }
+  .pedir-bloque .nosotros-texto { max-width: 35rem; }
+  .aviso-page { max-width: 51.25rem; }
+  .modo-pedido { max-width: 75rem; }
+  /* El carrusel llena la primera pantalla completa (antes tenía tope y dejaba una franja vacía abajo) */
+  .hero .cx { max-height: none; }
+  .banda-foto { height: clamp(260px, 30vw, 52rem); }
+}
+
+/* Franjas con video en pantallas grandes: se quedan de lado a lado (como las aprobó el dueño en la Mac) y,
+   desde 1600 px, cargan una versión de alta calidad (VideoLoop `srcAlta`, marcada con data-calidad="alta"):
+   - "Lo fresco se nota": el original 1080p a 7.5 Mbps (antes 2.9; se pixeleaba).
+   - "Tú celebras": recorte 2160×1440 del original 4K vertical, centrado en el plato; en 2560 px apenas se estira. */
+.banda-servicio video[data-calidad="alta"] { object-position: 50% 38%; }

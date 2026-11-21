@@ -260,6 +260,7 @@ const EventsPage = ({ initialTipo, onReservationClick }) => {
         className="banda-servicio"
         src="/video/eventos-servicio.jpg"
         video="/video/eventos-servicio.mp4"
+        videoAlta="/video/eventos-servicio-alta.mp4"
         frase={t('eventos.bandaFrase')}
         alt={t('eventos.bandaAlt')}
       />

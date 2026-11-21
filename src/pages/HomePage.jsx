@@ -119,7 +119,7 @@ const HomePage = ({ onReservationClick }) => {
         </section>
       </div>
 
-      <BandaFoto className="banda-cocina" src="/video/cocina.jpg" video="/video/cocina.mp4" frase={t('inicio.bandaFrase')} alt={t('inicio.bandaAlt')} />
+      <BandaFoto className="banda-cocina" src="/video/cocina.jpg" video="/video/cocina.mp4" videoAlta="/video/cocina-alta.mp4" frase={t('inicio.bandaFrase')} alt={t('inicio.bandaAlt')} />
 
       <div className="container home-body">
         <section id="about" className="home-seccion home-nosotros">

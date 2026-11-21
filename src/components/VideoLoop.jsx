@@ -1,13 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 
+// Pantallas grandes (monitores de 1600 px o más): versión de más calidad del video, si existe.
+const ANCHO_ALTA = '(min-width: 1600px)';
+const pantallaGrande = () => typeof window !== 'undefined' && !!window.matchMedia?.(ANCHO_ALTA).matches;
+
 const sinMovimiento = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // Video corto de ambiente: sin sonido, en loop, sin controles. No descarga nada hasta que está por
 // entrar en pantalla, se pausa cuando sale y, con "reducir movimiento", se queda en la portada (poster).
-export default function VideoLoop({ src, poster, className = '', label }) {
+// `srcAlta` (opcional): archivo de más calidad solo para pantallas grandes; celulares y laptops bajan `src`.
+export default function VideoLoop({ src, srcAlta, poster, className = '', label }) {
   const ref = useRef(null);
   const [cerca, setCerca] = useState(false);
   const [quieto] = useState(sinMovimiento);
+  const [archivo] = useState(() => (srcAlta && pantallaGrande() ? srcAlta : src));
 
   useEffect(() => {
     const v = ref.current;
@@ -30,7 +36,8 @@ export default function VideoLoop({ src, poster, className = '', label }) {
     <video
       ref={ref}
       className={className}
-      src={cerca ? src : undefined}
+      src={cerca ? archivo : undefined}
+      data-calidad={srcAlta && archivo === srcAlta ? 'alta' : undefined}
       poster={poster}
       autoPlay={cerca && !quieto}
       muted

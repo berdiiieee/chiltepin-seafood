@@ -78,7 +78,8 @@ La reservación de mesa es un panel lateral que se abre desde cualquier página.
 ├── index.html               Punto de entrada (aplica el tema guardado antes de pintar)
 ├── vercel.json · vite.config.js · .env.example
 ├── docs/BACKEND.md          Contrato con el backend: endpoints, validaciones, campos opcionales
-├── public/img/              Fotos (rutas absolutas /img/...)
+├── public/img/ · public/video/   Fotos y videos (rutas absolutas /img/..., /video/...)
+├── scripts/video.swift      Prepara los videos del sitio en una Mac (H.264, recortes, versión en alta)
 ├── src/
 │   ├── main.jsx · App.jsx   Montaje, rutas, transición entre páginas, panel de reservas
 │   ├── routes.js            Claves antiguas de página → URLs reales
@@ -174,6 +175,7 @@ Todo respeta *"reducir movimiento"* del sistema.
 
 | Versión | Cambios |
 |---|---|
+| **v5.2** | Pantallas grandes: desde 2000 px todo escala hasta 125 % (monitores de 32") en lugar de dejar una columna angosta, y el hero llena la primera pantalla. Videos en alta calidad desde 1600 px (los teléfonos y laptops siguen con los ligeros); herramienta `scripts/video.swift` para prepararlos. Aviso de envío propio "próximamente" en A domicilio. **Correcciones:** el checkout ya no se queda en "Calculando tu total…" si la cotización falla y no deja confirmar con un total viejo; la propina solo se cobra a domicilio; la calle y el pin del mapa siempre son la misma dirección; las reservaciones no aceptan fechas ni horas que ya pasaron. |
 | **v5.1** | Ajustes de la versión móvil. Pedidos a domicilio propios en **modo demo** (apagados en producción): Menú en modo pedido, checkout, seguimiento, términos de venta y contrato para el backend. Cabeceras de seguridad en `vercel.json`. |
 | **v5.0** | Rediseño completo de escritorio. Rutas reales (`react-router-dom`). Menú 100 % desde el panel, con respaldo y aviso de precios. Formularios conectados al backend con validaciones iguales a las del servidor. Inglés y modo claro. Transiciones entre páginas, tema e idioma. Barra que se esconde al bajar. Carruseles con trackpad y arrastre. |
 | **v4.0** | Migración a React SPA (Vite). Componentes y hooks; sin manipulación directa del DOM. |
