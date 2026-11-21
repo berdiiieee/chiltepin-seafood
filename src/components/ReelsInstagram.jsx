@@ -7,12 +7,12 @@ import { useEsMovil } from '../hooks/useEsMovil';
 // Elige n al azar sin repetir
 const alAzar = (lista, n) => [...lista].sort(() => Math.random() - 0.5).slice(0, n);
 
-// Embed oficial de Instagram (iframe). Se precarga en cuanto termina de cargar la página (sin esperar
-// a que la sección entre en pantalla) para que al bajar ya esté listo; no frena el hero.
+// Embed oficial de Instagram (iframe). Se carga al acercarse la sección (una pantalla antes), sin botón.
 const ReelsInstagram = () => {
   const [posts] = useState(() => alAzar(POSTS_INSTAGRAM, 3));
   const { t } = useT();
-  const [precarga, setPrecarga] = useState(document.readyState === 'complete');
+  const seccion = useRef(null);
+  const [cargar, setCargar] = useState(false);
   const [listos, setListos] = useState({});
   // Celular: una sola publicación (las otras dos no se ven, así que tampoco se cargan)
   const esMovil = useEsMovil();
@@ -36,14 +36,20 @@ const ReelsInstagram = () => {
     return () => window.removeEventListener('message', onMensaje);
   }, []);
 
+  // Empieza a cargar cuando la sección está a una pantalla de distancia: ya está lista al llegar
+  // y quien no baja hasta aquí nunca descarga nada de instagram.com
   useEffect(() => {
-    if (precarga) return;
-    const ir = () => setPrecarga(true);
-    window.addEventListener('load', ir, { once: true });
-    return () => window.removeEventListener('load', ir);
-  }, [precarga]);
+    if (cargar) return undefined;
+    const el = seccion.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setCargar(true); return undefined; }
+    const obs = new IntersectionObserver(entradas => {
+      if (entradas.some(e => e.isIntersecting)) { setCargar(true); obs.disconnect(); }
+    }, { rootMargin: '0px 0px 900px 0px' });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [cargar]);
   return (
-    <section className="reels" aria-label={t('instagram.aria')}>
+    <section className="reels" ref={seccion} aria-label={t('instagram.aria')}>
       <div className="seccion-cabecera">
         <div>
           <p className="eyebrow">Instagram</p>
@@ -58,7 +64,7 @@ const ReelsInstagram = () => {
             key={r.codigo}
             style={esMovil && alturas[r.codigo] ? { height: alturas[r.codigo] } : undefined}
           >
-            {precarga && <iframe
+            {cargar && <iframe
               ref={el => { marcos.current[r.codigo] = el; }}
               onLoad={() => setListos(l => ({ ...l, [r.codigo]: true }))}
               src={`https://www.instagram.com/${r.tipo}/${r.codigo}/embed`}
