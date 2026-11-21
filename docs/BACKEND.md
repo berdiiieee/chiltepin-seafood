@@ -4,6 +4,8 @@ Guía para quien mantiene el backend y el panel de administración (`https://bac
 El sitio (React + Vite) ya está conectado a todos los endpoints de abajo. Este documento dice qué manda,
 qué espera recibir y qué conviene revisar del lado del backend.
 
+**Lista de pendientes del backend:** [`PENDIENTES_BACKEND.md`](PENDIENTES_BACKEND.md) (por prioridad, con cómo probar cada uno).
+
 Las reglas de validación de cada formulario se comprobaron el 18 de noviembre de 2026 con envíos
 inválidos a propósito, que el backend rechaza sin guardar nada.
 
@@ -72,22 +74,22 @@ Panel lateral "Reservar mesa", que se abre desde el sitio y desde cada sucursal.
 | `nombre` | 3–100 caracteres; solo letras (con acentos), espacios y `. ' -`. El apóstrofo tipográfico `’` del iPhone se cambia por `'` antes de enviar. | 3–100, "solo letras y espacios" (acepta acentos y `. ' -`; rechaza `’`, números y símbolos) |
 | `telefono` | Exactamente 10 dígitos; se envían **solo los dígitos** | ≤ 20, números/espacios/`+ - ( )`, obligatorio |
 | `email` | Opcional, formato válido, ≤ 255 | (opcional) |
-| `fecha` | `YYYY-MM-DD`, de hoy en adelante, **solo lunes a viernes** | Formato `YYYY-MM-DD` |
+| `fecha` | `YYYY-MM-DD`, de hoy (hora de Durango) a **60 días** adelante, **solo lunes a viernes** | Formato `YYYY-MM-DD` |
 | `hora` | `HH:MM` de 11:30 a 18:30 cada 30 min (hasta una hora antes de cerrar); si es hoy, solo horas futuras | Formato `HH:MM` |
 | `personas` | 1–6. Para 7 o más, el sitio no envía nada y muestra los teléfonos | 1–6 |
 | `sucursal` | `"Chiltepin Plaza Real"` o `"Chiltepin Plaza 450"` | Solo esos dos valores |
 
 **Recomendado en el backend:** validar también lo que hoy solo valida el sitio (lunes a viernes, horario, que la
-fecha y hora no hayan pasado). Así nadie puede saltárselo mandando la petición a mano.
+fecha y hora no hayan pasado, máximo 60 días adelante). Así nadie puede saltárselo mandando la petición a mano.
 
 ### 3.2 Contacto: `POST /api/contacto`
 ```json
-{ "nombre": "Ana López", "telefono": "618 123 4567", "email": "ana@correo.com", "tipoMensaje": "Pregunta", "mensaje": "¿Tienen estacionamiento?" }
+{ "nombre": "Ana López", "telefono": "6181234567", "email": "ana@correo.com", "tipoMensaje": "Pregunta", "mensaje": "¿Tienen estacionamiento?" }
 ```
 | Campo | Sitio | Backend |
 |---|---|---|
 | `nombre` | 3–100 | 2–100, obligatorio |
-| `telefono` | Opcional, 7–20 de `0-9 espacio + - ( )` | (opcional) |
+| `telefono` | Opcional; si viene, exactamente 10 dígitos y se envían **solo los dígitos** | (opcional) |
 | `email` | Obligatorio, válido, ≤ 255 | Obligatorio, válido, ≤ 255 |
 | `tipoMensaje` | Siempre uno de: `Comentario`, `Pregunta`, `Sugerencia`, `Queja`, `Otro`. Se envía en español aunque el visitante use el sitio en inglés | ≤ 50. **Hoy acepta cualquier texto**; conviene limitarlo a esos 5 valores |
 | `mensaje` | 10–1000 | 10–1000 |
@@ -100,9 +102,9 @@ Página `/eventos`, con dos tipos: eventos privados y catering.
 | Campo | Sitio | Backend |
 |---|---|---|
 | `nombre` | 3–100 | 3–100 |
-| `telefono` | Obligatorio, 7–20 de `0-9 espacio + - ( )` | Obligatorio, ≤ 20, mismo patrón |
+| `telefono` | Obligatorio, exactamente 10 dígitos; se envían **solo los dígitos** | Obligatorio, ≤ 20, `0-9 espacio + - ( )` |
 | `email` | Obligatorio, válido, ≤ 255 | Obligatorio, válido |
-| `fechaEvento` | `YYYY-MM-DD`, de hoy en adelante | Formato `YYYY-MM-DD` |
+| `fechaEvento` | `YYYY-MM-DD`, de hoy (hora de Durango) a **18 meses** adelante; más lejos se pide llamar | Formato `YYYY-MM-DD` |
 | `personas` | **10–100**. Para más de 100 se pide llamar; el dueño no quiere mostrar el tope | 10–500 |
 | `tipoEvento` | `"Evento Privado"` o `"Catering y Banquetes"` (en español siempre) | 3–50 |
 | `detalles` | Opcional, ≤ 1000 | ≤ 1000 |
@@ -115,7 +117,7 @@ Página `/eventos`, con dos tipos: eventos privados y catering.
 |---|---|---|
 | `email` | Obligatorio, válido, ≤ 255 | Obligatorio, válido, ≤ 255 |
 | `nombre` | Opcional, ≤ 100 | ≤ 100 |
-| `telefono` | Opcional, 7–20 de `0-9 espacio + - ( )` | (hoy acepta cualquier texto) |
+| `telefono` | Opcional; si viene, exactamente 10 dígitos y se envían **solo los dígitos** | (hoy acepta cualquier texto) |
 
 **Correo ya suscrito:** se recomienda responder `409` con un mensaje amable ("Este correo ya está suscrito") o `200`
 sin duplicar. Las dos opciones se ven bien en el sitio.
@@ -158,7 +160,7 @@ en la página de cada sucursal.
 | Situación | Lo que ve el visitante |
 |---|---|
 | Mientras responde el backend | Se muestra la copia guardada con "Consultando los precios del día…" |
-| El backend respondió | "Precios actualizados al 18 de noviembre de 2026." (fecha de `actualizado`, si viene; si no, la de la consulta) |
+| El backend respondió | "Precios actualizados al 18 de noviembre de 2026." si viene `actualizado`; si no, "Precios sujetos a cambio; confírmalos en tu sucursal." |
 | El backend no respondió | Se queda la copia guardada (`src/data/menuRespaldo.js`) con "Precios y platillos sujetos a cambios; confírmalos en tu sucursal." |
 
 ### Campos opcionales que el sitio ya sabe leer
@@ -166,7 +168,7 @@ Ninguno es obligatorio; si no vienen, el sitio usa su respaldo.
 
 | Dónde | Campo | Para qué |
 |---|---|---|
-| raíz | `actualizado` (o `updatedAt`), fecha ISO | Fecha que se muestra en "Precios actualizados al…" |
+| raíz | `actualizado` (o `updatedAt`), fecha ISO (`"2026-11-15"` o con hora) | Fecha del **último cambio de precios en el panel** que se muestra en "Precios actualizados al…". Sin ella no se muestra fecha |
 | platillo / sección / promo | `disponible: false` (o `activo: false`) | Ocultarlo sin borrarlo |
 | sección | `name_en` | Título de la sección en inglés |
 | platillo | `descripcion_en` | Descripción en inglés. **El nombre del platillo no se traduce** (es la identidad de la casa) |
