@@ -2,18 +2,20 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useT } from '../context/Preferencias';
 import { buscarSucursal } from '../config/negocio';
+import { PEDIDOS_ACTIVOS } from '../config/api';
 
 // SEO por página: título, meta description y og:title/og:description distintos en cada ruta (y en el idioma
 // elegido), y noindex en lo que no debe aparecer en Google (404, pedidos, seguimiento). Se llama una sola vez
 // desde App.jsx. Los textos viven en el bloque `seo` de los diccionarios (src/i18n/es.js / en.js).
 // Las rutas inventadas responden 200 por el rewrite de Vercel; por eso la 404 lleva noindex.
+// Las rutas de pedidos solo existen con VITE_PEDIDOS encendido; apagado (producción), muestran la 404 y se
+// tratan como tal (título de la 404 y noindex), no como "Términos de venta" indexable.
 const FIJAS = {
   '/': ['inicio'],
   '/menu': ['menu'],
   '/horarios': ['sucursales'],
   '/delivery': ['delivery'],
-  '/delivery/pedido': ['pedido', true],
-  '/terminos-de-venta': ['terminos'],
+  ...(PEDIDOS_ACTIVOS ? { '/delivery/pedido': ['pedido', true], '/terminos-de-venta': ['terminos'] } : {}),
   '/acerca': ['acerca'],
   '/contacto': ['contacto'],
   '/boletin': ['boletin'],
@@ -33,7 +35,7 @@ export function seoDeRuta(pathname, search = '') {
     const s = buscarSucursal(detalle[1]);
     if (s) return { clave: 'sucursal', vars: { sucursal: s.nombre, corto: s.nombreCorto }, noindex: false };
   }
-  if (/^\/delivery\/seguimiento\/[^/]+$/.test(ruta)) return { clave: 'seguimiento', vars: {}, noindex: true };
+  if (PEDIDOS_ACTIVOS && /^\/delivery\/seguimiento\/[^/]+$/.test(ruta)) return { clave: 'seguimiento', vars: {}, noindex: true };
   return { clave: 'noEncontrada', vars: {}, noindex: true };
 }
 
