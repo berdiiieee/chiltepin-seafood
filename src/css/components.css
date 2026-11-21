@@ -2174,3 +2174,10 @@ header .dropdown-separador { display: block; padding: 10px 18px 4px; margin-top:
    tabulación; Turnstile (solo con llave) ocupa todo el ancho si el formulario es una rejilla === */
 .campo-trampa { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 .event-form .turnstile { grid-column: 1 / -1; }
+
+/* === Contraste del rojo como TEXTO en modo oscuro (C-04). #d32f2f sobre #1a1a1a da 3.5:1 (mínimo 4.5:1);
+   #e84a47 da 4.56:1. Solo texto rojo del Menú y las promos; botones, líneas y la marca conservan el rojo de
+   siempre. En modo claro se queda #d32f2f (sobre crema ya cumple). === */
+:root { --rojo-texto: #e84a47; }
+:root[data-tema="claro"] { --rojo-texto: #d32f2f; }
+.dish-price, .promo-price, .promo-day, .bebida-titulo, .seccion-ico, .suc-dia-precio, .menu-nav a.active { color: var(--rojo-texto); }
