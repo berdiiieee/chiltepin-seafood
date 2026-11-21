@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { Routes, Route, Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Header from './components/Header';
@@ -15,13 +15,11 @@ import NewsletterPage from './pages/NewsletterPage';
 import PrivacyPage from './pages/PrivacyPage';
 import NotFoundPage from './pages/NotFoundPage';
 import DeliveryPage from './pages/DeliveryPage';
-import CheckoutPage from './pages/CheckoutPage';
-import SeguimientoPage from './pages/SeguimientoPage';
-import TerminosPage from './pages/TerminosPage';
 import { BarraPedido, PanelPedido } from './components/PedidoFlotante';
 import ModalAviso from './components/ModalAviso';
 import ErrorBoundary from './components/ErrorBoundary';
 import { PEDIDOS_ACTIVOS } from './config/api';
+
 import { useIntersectionObserver } from './hooks/useIntersectionObserver';
 import { buscarSucursal } from './config/negocio';
 import { toPath } from './routes';
@@ -29,6 +27,11 @@ import { useT } from './context/Preferencias';
 import { conTransicion, hayTransiciones } from './utils/transicion';
 import { precargarMenu } from './hooks/useMenu';
 import Splash, { debeMostrarSplash } from './components/Splash';
+
+// Las páginas de pedidos solo existen con pedidos encendidos: se descargan al entrar a ellas
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const SeguimientoPage = lazy(() => import('./pages/SeguimientoPage'));
+const TerminosPage = lazy(() => import('./pages/TerminosPage'));
 
 const EventsRoute = ({ onReservationClick }) => {
   const [params] = useSearchParams();
@@ -185,9 +188,9 @@ const App = () => {
           <Route path="/horarios" element={<LocationRoute onReservationClick={openReservation} />} />
           <Route path="/horarios/:id" element={<LocationDetailRoute onReservationClick={openReservation} />} />
           <Route path="/delivery" element={<DeliveryPage />} />
-          {PEDIDOS_ACTIVOS && <Route path="/delivery/pedido" element={<CheckoutPage />} />}
-          {PEDIDOS_ACTIVOS && <Route path="/delivery/seguimiento/:token" element={<SeguimientoPage />} />}
-          {PEDIDOS_ACTIVOS && <Route path="/terminos-de-venta" element={<TerminosPage />} />}
+          {PEDIDOS_ACTIVOS && <Route path="/delivery/pedido" element={<Suspense fallback={null}><CheckoutPage /></Suspense>} />}
+          {PEDIDOS_ACTIVOS && <Route path="/delivery/seguimiento/:token" element={<Suspense fallback={null}><SeguimientoPage /></Suspense>} />}
+          {PEDIDOS_ACTIVOS && <Route path="/terminos-de-venta" element={<Suspense fallback={null}><TerminosPage /></Suspense>} />}
           <Route path="/eventos" element={<EventsRoute onReservationClick={openReservation} />} />
           <Route path="/acerca" element={<AboutPage onNavigate={navigate} onNavigateLocal={navigate} />} />
           <Route path="/contacto" element={<ContactPage onNavigate={navigate} onNavigateLocal={navigate} />} />
