@@ -385,6 +385,8 @@ const en = {
     manana: 'Tomorrow',
     otraFecha: 'Another date',
     sinHorasHoy: 'No more times today. Pick another day.',
+    errFechaPasada: 'That date has already passed. Pick another day.',
+    errHoraPasada: 'That time has already passed. Pick another one.',
   },
   pedido: {
     empezar: 'Start your order',

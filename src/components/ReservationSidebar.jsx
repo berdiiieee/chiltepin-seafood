@@ -29,6 +29,19 @@ function diasDisponibles(ahora, ultimaHora, cuantos = 5) {
   return dias;
 }
 
+// ¿Ya pasó la fecha u hora elegida? Usa el reloj de este momento (hora de Durango) y no el del último render,
+// porque el panel puede quedarse abierto, o el borrador guardado, hasta que la hora ya pasó.
+// Devuelve { campo, clave } con el aviso que toca mostrar, o null si sigue vigente.
+function vigencia(fecha, hora, ultimaHora) {
+  if (!fecha) return null;
+  const ya = ahoraEnDurango();
+  if (fecha < ya.fecha) return { campo: 'fecha', clave: 'reservas.errFechaPasada' };
+  if (fecha !== ya.fecha) return null;
+  if (ya.minutos >= ultimaHora) return { campo: 'fecha', clave: 'reservas.sinHorasHoy' };
+  if (hora && aMinutos(hora) <= ya.minutos) return { campo: 'hora', clave: 'reservas.errHoraPasada' };
+  return null;
+}
+
 const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
   const [step, setStep] = useState(1);
   const [sucursal, setSucursal] = useState('');
@@ -58,6 +71,8 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
     if (!isOpen) return;
     // Si abren desde otra sucursal distinta a la del borrador, se empieza de nuevo con esa
     if (initialData?.location && initialData.location !== sucursal) { setSucursal(initialData.location); setStep(1); }
+    // Borrador con una fecha u hora que ya pasó (p. ej. lo dejaron a medias ayer): se quita y se avisa
+    if (!grupoGrande) descartarVencida();
     focoPrevio.current = document.activeElement;
     document.body.style.overflow = 'hidden';
     const espera = setTimeout(() => panelRef.current?.querySelector('button, input')?.focus(), 50);
@@ -98,9 +113,26 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
   const esDiaValido = (iso) => RESERVACIONES.dias.includes(new Date(iso + 'T12:00:00').getDay());
   const horaDisponible = (h) => fecha !== ahora.fecha || aMinutos(h) > ahora.minutos;
 
+  // Regresa al paso 1 sin la fecha u hora vencida y con su aviso. Devuelve true si tuvo que hacerlo.
+  const descartarVencida = () => {
+    const v = vigencia(fecha, hora, ultimaHora);
+    if (!v) return false;
+    if (v.campo === 'fecha') { setFecha(''); setOtraFecha(false); }
+    setHora('');
+    setErrors({ [v.campo]: t(v.clave) });
+    setStep(1);
+    return true;
+  };
+
   const onFecha = (value) => {
     setFecha(value);
     clearError('fecha');
+    // El "min" del input solo limita el calendario; una fecha escrita a mano puede ser de ayer
+    if (value && value < ahoraEnDurango().fecha) {
+      setError('fecha', t('reservas.errFechaPasada'));
+      setFecha('');
+      return;
+    }
     if (value && !esDiaValido(value)) {
       setError('fecha', t('reservas.finDeSemana'));
       setFecha('');
@@ -123,11 +155,15 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
       if (!hora) e.hora = t('reservas.errHora');
     }
     setErrors(e);
-    if (Object.keys(e).length === 0) setStep(2);
+    if (Object.keys(e).length > 0) return;
+    if (!grupoGrande && descartarVencida()) return;
+    setStep(2);
   };
 
   const enviar = async (ev) => {
     ev.preventDefault();
+    // La hora pudo pasar mientras llenaban sus datos: se revisa otra vez justo antes de enviar
+    if (descartarVencida()) return;
     const digitos = telefono.replace(/\D/g, '');
     const e = {};
     // El backend acepta letras (con acentos), espacios y . ' - ; el apóstrofo tipográfico (’, el del iPhone) lo rechaza,

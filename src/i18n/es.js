@@ -357,6 +357,8 @@ const es = {
     manana: 'Mañana',
     otraFecha: 'Otra fecha',
     sinHorasHoy: 'Hoy ya no hay horarios. Elige otro día.',
+    errFechaPasada: 'Esa fecha ya pasó. Elige otro día.',
+    errHoraPasada: 'Esa hora ya pasó. Elige otra.',
   },
   // Pedidos a domicilio propios (VITE_PEDIDOS). Ver docs/BACKEND.md, sección 7.
   pedido: {
