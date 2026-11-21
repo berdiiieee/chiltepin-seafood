@@ -185,7 +185,9 @@ const MenuPage = ({ onReservationClick }) => {
       {/* Aviso de precios: consultando / del panel con fecha / copia guardada (sujetos a cambios) */}
       <p key={estado} className={`menu-estado menu-estado-${estado}`} role="status">
         <span className="menu-estado-punto" aria-hidden="true" />
-        {estado === 'ok'
+        {estado === 'ok' && !actualizado
+          ? t('menu.estado.okSinFecha')
+          : estado === 'ok'
           ? t('menu.estado.ok', { fecha: new Intl.DateTimeFormat(idioma === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'long', year: 'numeric' }).format(actualizado) })
           : t(estado === 'loading' ? 'menu.estado.cargando' : 'menu.estado.respaldo')}
       </p>

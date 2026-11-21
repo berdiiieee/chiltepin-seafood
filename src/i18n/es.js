@@ -127,11 +127,12 @@ const es = {
     eyebrow: 'La carta',
     titulo: 'Nuestro menú',
     intro: 'Mariscos frescos, picor de chiltepín y mucho sazón.',
-    // Aviso bajo las categorías: mientras carga, con el menú del panel (fecha de hoy o la que mande el
-    // backend) o con la copia guardada si el servidor no responde
+    // Aviso bajo las categorías: mientras carga, con el menú del panel (con la fecha que mande el
+    // backend, o sin fecha si no la manda) o con la copia guardada si el servidor no responde
     estado: {
       cargando: 'Consultando los precios del día…',
       ok: 'Precios actualizados al {fecha}.',
+      okSinFecha: 'Precios sujetos a cambio; confírmalos en tu sucursal.',
       respaldo: 'Precios y platillos sujetos a cambios; confírmalos en tu sucursal.',
     },
     promosChip: 'Promociones',

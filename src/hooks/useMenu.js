@@ -22,9 +22,12 @@ function pedirMenu() {
         const secciones = normalizarSecciones(data?.sections);
         if (!secciones.length) throw new Error('Menú vacío');
         const promos = normalizarPromos(data?.promos);
-        // Fecha de los precios: la que mande el backend (opcional) o la de esta consulta
+        // Fecha de los precios: solo la que mande el backend (último cambio en el panel). Sin ella no se
+        // muestra ninguna fecha: la de esta consulta diría "actualizados hoy" aunque nadie los haya tocado.
         const fechaPanel = data?.actualizado ?? data?.updatedAt ?? data?.fechaActualizacion;
-        const actualizado = fechaPanel && !Number.isNaN(new Date(fechaPanel).getTime()) ? new Date(fechaPanel) : new Date();
+        // "2026-11-15" sola se leería como medianoche UTC (= día anterior en Durango): se toma a mediodía
+        const fecha = fechaPanel && new Date(/^\d{4}-\d{2}-\d{2}$/.test(fechaPanel) ? `${fechaPanel}T12:00:00` : fechaPanel);
+        const actualizado = fecha && !Number.isNaN(fecha.getTime()) ? fecha : null;
         cache = { secciones, promos: promos.length ? promos : RESPALDO.promos, estado: 'ok', actualizado };
         return cache;
       })

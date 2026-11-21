@@ -129,6 +129,7 @@ const en = {
     estado: {
       cargando: 'Checking today’s prices…',
       ok: 'Prices updated as of {fecha}.',
+      okSinFecha: 'Prices are subject to change; please confirm at the restaurant.',
       respaldo: 'Prices and dishes are subject to change; please confirm at the restaurant.',
     },
     promosChip: 'Specials',
