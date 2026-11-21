@@ -27,7 +27,7 @@ const AboutPage = () => {
 
       <BandaFoto
         className="banda-cita"
-        src="/img/ubicaciones/plaza-real/escaleras.jpg"
+        src="/img/acercade/escaleras.jpg"
         frase={t('historia.cita')}
         alt={t('historia.citaAlt')}
       />
