@@ -39,6 +39,18 @@ const Carousel = ({
   const [arrastrando, setArrastrando] = useState(false);
   const calmo = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+  // Solo se pide la foto de la diapositiva actual y de sus vecinas (la anterior y la siguiente), no las de todo el
+  // carrusel: el de Plaza Real tiene 8 fotos y todas quedan apiladas "a la vista", así que `loading="lazy"` no las
+  // retrasaba. Una vez pedida, la foto se queda (no se vuelve a descargar).
+  const [pedidas, setPedidas] = useState(() => new Set([0]));
+  useEffect(() => {
+    setPedidas(prev => {
+      const sig = new Set(prev);
+      [index, (index + 1) % count, (index - 1 + count) % count].forEach(i => sig.add(i));
+      return sig.size === prev.size ? prev : sig;
+    });
+  }, [index, count]);
+
   const go = useCallback((i) => setIndex(((i % count) + count) % count), [count]);
   const corriendo = playing && !focused && !hidden && count > 1;
   const duracion = yaAvanzo ? interval : interval + startDelay;
@@ -136,7 +148,7 @@ const Carousel = ({
             aria-label={t('carrusel.nDe', { n: i + 1, total: count })}
           >
             <img
-              {...fotoProps(s.src, sizes)}
+              {...(pedidas.has(i) ? fotoProps(s.src, sizes) : {})}
               alt={s.alt || ''}
               loading={priority && i === 0 ? 'eager' : 'lazy'}
               fetchPriority={priority && i === 0 ? 'high' : undefined}
