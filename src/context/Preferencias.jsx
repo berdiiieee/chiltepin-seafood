@@ -66,7 +66,6 @@ export const PreferenciasProvider = ({ children }) => {
 
   useEffect(() => {
     document.documentElement.lang = idioma;
-    document.title = (DICCIONARIOS[idioma] || es).comun.tituloDocumento;
   }, [idioma]);
 
   // t('menu.titulo') o t('pie.copy', { anio: 2026 }). Si falta en inglés, usa el español.

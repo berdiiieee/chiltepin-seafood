@@ -24,7 +24,6 @@ const es = {
     verOpciones: 'Ver opciones de {seccion}',
   },
   comun: {
-    tituloDocumento: 'Chiltepin Seafood — Mariscos del Pacífico en Durango',
     reservarMesa: 'Reservar mesa',
     verMenu: 'Ver el menú',
     verDetalles: 'Ver detalles',
@@ -545,6 +544,24 @@ const es = {
     titulo: 'Esta página no existe',
     texto: 'Puede que el enlace esté roto o que la página haya cambiado de lugar.',
     irInicio: 'Ir al inicio',
+  },
+  // SEO por página (src/hooks/useTituloPagina.js): título y descripción de cada ruta
+  seo: {
+    inicio: { titulo: 'Chiltepin Seafood — Mariscos del Pacífico en Durango', descripcion: 'Chiltepin Seafood — Mariscos del Pacífico en Durango. Consulta el menú, reserva tu mesa y visita Plaza Real o Plaza 450.' },
+    menu: { titulo: 'Menú | Chiltepin Seafood', descripcion: 'La carta completa de Chiltepin Seafood en Durango: aguachiles, ceviches, tacos, cocteles, bebidas y promociones de la semana.' },
+    sucursales: { titulo: 'Sucursales | Chiltepin Seafood', descripcion: 'Plaza Real y Plaza 450, en Durango: dirección, horario, teléfono y cómo llegar.' },
+    sucursal: { titulo: '{corto} — Durango | Chiltepin Seafood', descripcion: 'Cómo llegar, horario, teléfono y promociones de la semana de {sucursal}, en Durango.' },
+    delivery: { titulo: 'A domicilio | Chiltepin Seafood', descripcion: 'El sabor de Chiltepin, hasta tu puerta: pide a domicilio desde Plaza Real o Plaza 450, en Durango.' },
+    pedido: { titulo: 'Tu pedido | Chiltepin Seafood', descripcion: 'Termina tu pedido a domicilio o para recoger en Chiltepin Seafood.' },
+    seguimiento: { titulo: 'Seguimiento de tu pedido | Chiltepin Seafood', descripcion: 'Sigue tu pedido de Chiltepin Seafood.' },
+    terminos: { titulo: 'Términos de venta | Chiltepin Seafood', descripcion: 'Condiciones de los pedidos a domicilio y para recoger de Chiltepin Seafood.' },
+    eventosPrivados: { titulo: 'Eventos privados | Chiltepin Seafood', descripcion: 'Celebra con nosotros: cotiza tu evento privado en Chiltepin Seafood, en Durango.' },
+    catering: { titulo: 'Catering | Chiltepin Seafood', descripcion: 'Llevamos Chiltepin a tu evento: cotiza tu catering de mariscos en Durango.' },
+    acerca: { titulo: 'Nuestra historia | Chiltepin Seafood', descripcion: 'De un sueño en Canadá a tu mesa en Durango: la historia de Chiltepin Seafood.' },
+    contacto: { titulo: 'Contacto | Chiltepin Seafood', descripcion: 'Escríbenos o llámanos: teléfonos y correo de Chiltepin Seafood en Durango.' },
+    boletin: { titulo: 'Boletín | Chiltepin Seafood', descripcion: 'Súmate al boletín y entérate antes que nadie de promociones, platillos nuevos y eventos.' },
+    privacidad: { titulo: 'Aviso de privacidad | Chiltepin Seafood', descripcion: 'Cómo Chiltepin Seafood trata y protege tus datos personales.' },
+    noEncontrada: { titulo: 'Página no encontrada | Chiltepin Seafood', descripcion: 'La página que buscas no existe o cambió de lugar.' },
   },
 };
 

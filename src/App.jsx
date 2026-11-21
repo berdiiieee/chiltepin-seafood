@@ -26,6 +26,7 @@ import { toPath } from './routes';
 import { useT } from './context/Preferencias';
 import { conTransicion, hayTransiciones } from './utils/transicion';
 import { precargarMenu } from './hooks/useMenu';
+import { useTituloPagina } from './hooks/useTituloPagina';
 import Splash, { debeMostrarSplash } from './components/Splash';
 
 // Las páginas de pedidos solo existen con pedidos encendidos: se descargan al entrar a ellas
@@ -167,6 +168,7 @@ const App = () => {
   }, [pathname]);
 
   useIntersectionObserver([pathname, search]);
+  useTituloPagina();
 
   // Misma firma que antes ('menu', 'eventos?tipo=catering'), ahora con URL real
   // Si ya estás en esa página (p. ej. "Sucursales" estando en Sucursales), solo sube
