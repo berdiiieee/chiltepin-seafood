@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import CabeceraPagina from '../components/CabeceraPagina';
 import Campo from '../components/Campo';
 import AvisoFormulario from '../components/AvisoFormulario';
@@ -26,6 +26,7 @@ const NewsletterPage = () => {
   const [form, setForm] = useState(VACIO);
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
+  const enviandoRef = useRef(false); // candado: el estado tarda un render; dos clics rápidos no mandan dos veces
   const [enviado, setEnviado] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState('');
   const { t, idioma } = useT();
@@ -38,6 +39,7 @@ const NewsletterPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (enviandoRef.current) return;
     const err = {};
     if (!EMAIL_RE.test(form.email.trim())) err.email = t('formularios.errCorreo');
     const telefono = soloDigitos(form.telefono);
@@ -45,6 +47,7 @@ const NewsletterPage = () => {
     setErrores(err);
     if (Object.keys(err).length) return;
 
+    enviandoRef.current = true;
     setEnviando(true);
     setErrorEnvio('');
     try {
@@ -58,6 +61,7 @@ const NewsletterPage = () => {
     } catch (error) {
       setErrorEnvio(mensajeError(error, t, idioma));
     } finally {
+      enviandoRef.current = false;
       setEnviando(false);
     }
   };

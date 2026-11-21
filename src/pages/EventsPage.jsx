@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import CabeceraPagina from '../components/CabeceraPagina';
 import BandaFoto from '../components/BandaFoto';
 import Campo from '../components/Campo';
@@ -76,6 +76,7 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
   const [form, setForm] = useState(VACIO);
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
+  const enviandoRef = useRef(false); // candado: el estado tarda un render; dos clics rápidos no mandan dos veces
   const [enviado, setEnviado] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState('');
   const { t, idioma } = useT();
@@ -102,10 +103,12 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (enviandoRef.current) return;
     const err = validar();
     setErrores(err);
     if (Object.keys(err).length) return;
 
+    enviandoRef.current = true;
     setEnviando(true);
     setErrorEnvio('');
     try {
@@ -123,6 +126,7 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
     } catch (error) {
       setErrorEnvio(mensajeError(error, t, idioma, { telefono: TELEFONO }));
     } finally {
+      enviandoRef.current = false;
       setEnviando(false);
     }
   };

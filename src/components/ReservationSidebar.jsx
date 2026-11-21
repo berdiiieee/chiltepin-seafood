@@ -53,6 +53,7 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
   const [email, setEmail] = useState('');
   const [errors, setErrors] = useState({});
   const [enviando, setEnviando] = useState(false);
+  const enviandoRef = useRef(false); // candado: el estado tarda un render; dos clics rápidos no mandan dos veces
   const [errorEnvio, setErrorEnvio] = useState('');
   const [otraFecha, setOtraFecha] = useState(false);
   const fechaRef = useRef(null);
@@ -162,6 +163,7 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
 
   const enviar = async (ev) => {
     ev.preventDefault();
+    if (enviandoRef.current) return;
     // La hora pudo pasar mientras llenaban sus datos: se revisa otra vez justo antes de enviar
     if (descartarVencida()) return;
     const digitos = telefono.replace(/\D/g, '');
@@ -176,6 +178,7 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
     setErrors(e);
     if (Object.keys(e).length > 0) return;
 
+    enviandoRef.current = true;
     setEnviando(true);
     setErrorEnvio('');
     try {
@@ -192,6 +195,7 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
     } catch (err) {
       setErrorEnvio(mensajeError(err, t, idioma, { telefono: buscarSucursal(sucursal)?.telefono || TELEFONO }));
     } finally {
+      enviandoRef.current = false;
       setEnviando(false);
     }
   };

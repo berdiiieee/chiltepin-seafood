@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import CabeceraPagina from '../components/CabeceraPagina';
 import Campo from '../components/Campo';
@@ -28,6 +28,7 @@ const ContactPage = () => {
   const [formData, setFormData] = useState(VACIO);
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
+  const enviandoRef = useRef(false); // candado: el estado tarda un render; dos clics rápidos no mandan dos veces
   const [enviado, setEnviado] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState('');
   const { t, idioma } = useT();
@@ -41,6 +42,7 @@ const ContactPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (enviandoRef.current) return;
     const err = {};
     if (formData.nombre.trim().length < 3) err.nombre = t('formularios.errNombre');
     if (!EMAIL_RE.test(formData.email.trim())) err.email = t('formularios.errCorreo');
@@ -50,6 +52,7 @@ const ContactPage = () => {
     setErrores(err);
     if (Object.keys(err).length) return;
 
+    enviandoRef.current = true;
     setEnviando(true);
     setErrorEnvio('');
     try {
@@ -65,6 +68,7 @@ const ContactPage = () => {
     } catch (error) {
       setErrorEnvio(mensajeError(error, t, idioma, { telefono: TELEFONO }));
     } finally {
+      enviandoRef.current = false;
       setEnviando(false);
     }
   };
