@@ -1,4 +1,4 @@
-// Respaldo si el servidor no responde (misma información que data/menu.json).
+// Respaldo si el servidor no responde (misma información que el antiguo data/menu.json, en el historial de git).
 export const PROMOS_RESPALDO = [
   {
     location: 'Plaza Real',

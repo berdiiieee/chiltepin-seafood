@@ -42,8 +42,6 @@ npm run dev:pedidos # igual que dev, con los pedidos a domicilio en modo DEMO (v
 | `VITE_PEDIDOS` | Pedidos a domicilio propios: `off` (por defecto), `demo` (simulado) u `on` (backend real). **En producción se queda en `off`** hasta que el servicio esté listo |
 | `VITE_GOOGLE_MAPS_KEY` · `VITE_TURNSTILE_SITE_KEY` | Llaves públicas para los pedidos (mapa de la dirección y antibots). Opcionales en la demo |
 
-`npm start` levanta `server.js`, la API Express antigua de referencia. El sitio actual no la usa.
-
 ## Despliegue (Vercel)
 
 - **Build:** `npm run build`. **Salida:** `dist/`.
@@ -93,8 +91,7 @@ La reservación de mesa es un panel lateral que se abre desde cualquier página.
 │   ├── components/          Header, Footer, ReservationSidebar, Carousel, Galeria, CabeceraPagina, Campo, …
 │   ├── pages/               Una por ruta
 │   └── css/                 styles.css (base) · components.css (todo lo nuevo, al final)
-├── legacy/                  Sitio HTML anterior (solo referencia; no se edita)
-└── server.js · panel/ · data/   API Express y panel antiguos (solo referencia)
+└── docs/PEDIDOS.md          Pedidos a domicilio propios: estado del front y pendientes
 ```
 
 ---
@@ -175,7 +172,7 @@ Todo respeta *"reducir movimiento"* del sistema.
 
 | Versión | Cambios |
 |---|---|
-| **v5.2** | Pantallas grandes: desde 2000 px todo escala hasta 125 % (monitores de 32") en lugar de dejar una columna angosta, y el hero llena la primera pantalla. Videos en alta calidad desde 1600 px (los teléfonos y laptops siguen con los ligeros); herramienta `scripts/video.swift` para prepararlos. Aviso de envío propio "próximamente" en A domicilio. **Correcciones:** el checkout ya no se queda en "Calculando tu total…" si la cotización falla y no deja confirmar con un total viejo; la propina solo se cobra a domicilio; la calle y el pin del mapa siempre son la misma dirección; las reservaciones no aceptan fechas ni horas que ya pasaron. |
+| **v5.2** | Pantallas grandes: desde 2000 px todo escala hasta 125 % (monitores de 32") en lugar de dejar una columna angosta, y el hero llena la primera pantalla. Videos en alta calidad desde 1600 px (los teléfonos y laptops siguen con los ligeros); herramienta `scripts/video.swift` para prepararlos. Aviso de envío propio "próximamente" en A domicilio. **Correcciones:** el checkout ya no se queda en "Calculando tu total…" si la cotización falla y no deja confirmar con un total viejo; la propina solo se cobra a domicilio; la calle y el pin del mapa siempre son la misma dirección; las reservaciones no aceptan fechas ni horas que ya pasaron. **Limpieza:** se quitaron el sitio HTML anterior (`legacy/`) y la API Express con su panel (`server.js`, `panel/`, `data/`), que el sitio ya no usaba; siguen en el historial de git (v3.x). |
 | **v5.1** | Ajustes de la versión móvil. Pedidos a domicilio propios en **modo demo** (apagados en producción): Menú en modo pedido, checkout, seguimiento, términos de venta y contrato para el backend. Cabeceras de seguridad en `vercel.json`. |
 | **v5.0** | Rediseño completo de escritorio. Rutas reales (`react-router-dom`). Menú 100 % desde el panel, con respaldo y aviso de precios. Formularios conectados al backend con validaciones iguales a las del servidor. Inglés y modo claro. Transiciones entre páginas, tema e idioma. Barra que se esconde al bajar. Carruseles con trackpad y arrastre. |
 | **v4.0** | Migración a React SPA (Vite). Componentes y hooks; sin manipulación directa del DOM. |
