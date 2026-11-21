@@ -20,6 +20,7 @@ import SeguimientoPage from './pages/SeguimientoPage';
 import TerminosPage from './pages/TerminosPage';
 import { BarraPedido, PanelPedido } from './components/PedidoFlotante';
 import ModalAviso from './components/ModalAviso';
+import ErrorBoundary from './components/ErrorBoundary';
 import { PEDIDOS_ACTIVOS } from './config/api';
 import { useIntersectionObserver } from './hooks/useIntersectionObserver';
 import { buscarSucursal } from './config/negocio';
@@ -177,6 +178,7 @@ const App = () => {
       <Header onReservationClick={() => openReservation(null)} onNavigate={navigate} />
 
       <div id="contenido" key={pathname} className={`pagina${vtRuta.current === pathname ? ' sin-entrada' : ''}`}>
+        <ErrorBoundary>
         <Routes>
           <Route path="/" element={<HomePage onNavigate={navigate} onReservationClick={openReservation} />} />
           <Route path="/menu" element={<MenuPage onReservationClick={openReservation} />} />
@@ -193,6 +195,7 @@ const App = () => {
           <Route path="/aviso-de-privacidad" element={<PrivacyPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </ErrorBoundary>
       </div>
 
       <div className="container">

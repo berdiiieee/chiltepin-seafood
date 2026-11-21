@@ -555,6 +555,11 @@ const en = {
     actualizado: 'Last updated: {fecha} (in Spanish)',
     notaIngles: 'This privacy notice is provided in Spanish, as required by Mexican law. If you have any questions about how we use your data, write to us at',
   },
+  errorPagina: {
+    titulo: 'Something went wrong',
+    texto: 'We couldn’t show this page. Reload it or, if you prefer, give us a call:',
+    recargar: 'Reload the page',
+  },
   noEncontrada: {
     titulo: 'This page doesn’t exist',
     texto: 'The link may be broken, or the page may have moved.',

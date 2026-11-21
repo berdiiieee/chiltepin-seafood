@@ -534,6 +534,12 @@ const es = {
     actualizado: 'Última actualización: {fecha}',
     notaIngles: '',
   },
+  // Si algo falla al dibujar una página (src/components/ErrorBoundary.jsx)
+  errorPagina: {
+    titulo: 'Algo salió mal',
+    texto: 'No pudimos mostrar esta página. Recárgala o, si prefieres, llámanos:',
+    recargar: 'Recargar la página',
+  },
   noEncontrada: {
     titulo: 'Esta página no existe',
     texto: 'Puede que el enlace esté roto o que la página haya cambiado de lugar.',

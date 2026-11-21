@@ -2163,3 +2163,9 @@ header .dropdown-separador { display: block; padding: 10px 18px 4px; margin-top:
 @media (max-width: 1100px) {
   .pie-movil-enlaces .pie-boton-enlace { display: inline-flex; align-items: center; min-height: 36px; color: var(--g-bdbdbd); }
 }
+
+/* Página que falló al dibujarse (ErrorBoundary): mismo bloque centrado del 404, con los teléfonos */
+.pantalla-error-tels { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 28px; margin-top: 14px; }
+.pantalla-error-tels a { color: var(--text-color); text-decoration: none; border-bottom: 1px solid var(--accent-color); margin-left: 6px; }
+/* El botón "Recargar" se ve igual que el enlace de al lado (solo se quitan los bordes y el fondo de botón) */
+.pantalla-error button.link-flecha { background: none; border: 0; border-bottom: 1px solid var(--accent-color); padding: 0 0 4px; font-size: inherit; cursor: pointer; }
