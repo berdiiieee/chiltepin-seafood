@@ -196,8 +196,8 @@ const es = {
     enviando: 'Enviando…',
     errNombre: 'Escribe tu nombre.',
     errCorreo: 'Escribe un correo válido.',
-    errTelefono: 'Revisa el teléfono.',
-    errTelefonoValido: 'Escribe un teléfono válido.',
+    errTelefono: 'Escribe un teléfono de 10 dígitos.',
+    errTelefonoValido: 'Escribe un teléfono de 10 dígitos.',
     // Por tipo de error (src/api/errores.js). En español, los errores de datos muestran el detalle del backend.
     errores: {
       red: 'No pudimos conectar con el servidor; revisa tu conexión.',

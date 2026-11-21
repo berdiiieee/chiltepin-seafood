@@ -7,6 +7,7 @@ import { post } from '../api/client';
 import { mensajeError } from '../api/errores';
 import { conIdioma } from '../config/api';
 import { useT } from '../context/Preferencias';
+import { soloDigitos, telefonoValido } from '../utils/telefono';
 
 const VACIO = { nombre: '', email: '', telefono: '' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,7 +40,8 @@ const NewsletterPage = () => {
     e.preventDefault();
     const err = {};
     if (!EMAIL_RE.test(form.email.trim())) err.email = t('formularios.errCorreo');
-    if (form.telefono.trim() && !/^[\d\s+\-()]{7,20}$/.test(form.telefono.trim())) err.telefono = t('formularios.errTelefono');
+    const telefono = soloDigitos(form.telefono);
+    if (form.telefono.trim() && !telefonoValido(telefono)) err.telefono = t('formularios.errTelefono');
     setErrores(err);
     if (Object.keys(err).length) return;
 
@@ -49,7 +51,7 @@ const NewsletterPage = () => {
       await post('/api/boletin', conIdioma({
         nombre: form.nombre.trim() || undefined,
         email: form.email.trim(),
-        telefono: form.telefono.trim() || undefined,
+        telefono: telefono || undefined,
       }, idioma));
       setEnviado(true);
       setForm(VACIO);

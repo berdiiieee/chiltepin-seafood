@@ -10,12 +10,12 @@ import { conIdioma } from '../config/api';
 import { hoyLocal } from '../utils/horario';
 import { SUCURSALES, TELEFONO } from '../config/negocio';
 import { useT } from '../context/Preferencias';
+import { soloDigitos, telefonoValido } from '../utils/telefono';
 
 // Límites de invitados. El backend acepta 10–500; por ahora el dueño quiere tope de 100
 // (sin decirlo en pantalla: a los grupos más grandes se les invita a llamar).
 const MIN_INVITADOS = 10;
 const MAX_INVITADOS = 100;
-const TELEFONO_VALIDO = /^[\d\s+\-()]{7,20}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const VACIO = { nombre: '', telefono: '', email: '', fecha: '', invitados: '', comentarios: '' };
 
@@ -89,7 +89,7 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
   const validar = () => {
     const err = {};
     if (form.nombre.trim().length < 3) err.nombre = t('formularios.errNombre');
-    if (!TELEFONO_VALIDO.test(form.telefono.trim())) err.telefono = t('formularios.errTelefonoValido');
+    if (!telefonoValido(soloDigitos(form.telefono))) err.telefono = t('formularios.errTelefonoValido');
     if (!EMAIL_RE.test(form.email.trim())) err.email = t('formularios.errCorreo');
     if (!form.fecha) err.fecha = t('eventos.errFecha');
     else if (form.fecha < hoyLocal()) err.fecha = t('eventos.errFechaPasada');
@@ -111,7 +111,7 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
     try {
       await post('/api/catering', conIdioma({
         nombre: form.nombre.trim(),
-        telefono: form.telefono.trim(),
+        telefono: soloDigitos(form.telefono),
         email: form.email.trim(),
         fechaEvento: form.fecha,
         personas: Number(form.invitados),

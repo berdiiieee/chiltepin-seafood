@@ -227,8 +227,8 @@ const en = {
     enviando: 'Sending…',
     errNombre: 'Please enter your name.',
     errCorreo: 'Please enter a valid email.',
-    errTelefono: 'Please check the phone number.',
-    errTelefonoValido: 'Please enter a valid phone number.',
+    errTelefono: 'Please enter a 10-digit phone number.',
+    errTelefonoValido: 'Please enter a 10-digit phone number.',
     errores: {
       red: 'We couldn’t reach the server; please check your connection.',
       limite: 'Too many attempts in a row; please wait a minute.',

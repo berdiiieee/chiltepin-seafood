@@ -10,6 +10,7 @@ import { mensajeError } from '../api/errores';
 import { conIdioma } from '../config/api';
 import { SUCURSALES, TELEFONO, CORREO_CONTACTO, whatsappLink } from '../config/negocio';
 import { useT } from '../context/Preferencias';
+import { soloDigitos, telefonoValido } from '../utils/telefono';
 
 // Valores que acepta el backend en `tipoMensaje` (se envían en español; en pantalla se traducen)
 const TIPOS = ['Comentario', 'Pregunta', 'Sugerencia', 'Queja', 'Otro'];
@@ -43,7 +44,8 @@ const ContactPage = () => {
     const err = {};
     if (formData.nombre.trim().length < 3) err.nombre = t('formularios.errNombre');
     if (!EMAIL_RE.test(formData.email.trim())) err.email = t('formularios.errCorreo');
-    if (formData.telefono.trim() && !/^[\d\s+\-()]{7,20}$/.test(formData.telefono.trim())) err.telefono = t('formularios.errTelefono');
+    const telefono = soloDigitos(formData.telefono);
+    if (formData.telefono.trim() && !telefonoValido(telefono)) err.telefono = t('formularios.errTelefono');
     if (formData.mensaje.trim().length < 10) err.mensaje = t('contacto.errMensaje');
     setErrores(err);
     if (Object.keys(err).length) return;
@@ -53,7 +55,7 @@ const ContactPage = () => {
     try {
       await post('/api/contacto', conIdioma({
         nombre: formData.nombre.trim(),
-        telefono: formData.telefono.trim() || undefined,
+        telefono: telefono || undefined,
         email: formData.email.trim(),
         tipoMensaje: formData.tipo,
         mensaje: formData.mensaje.trim(),
