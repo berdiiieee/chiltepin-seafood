@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
-export function useIntersectionObserver(deps = []) {
+// `clave` cambia con cada página (ruta + búsqueda): se vuelven a buscar los .reveal nuevos.
+export function useIntersectionObserver(clave) {
   useEffect(() => {
     const elements = document.querySelectorAll('.reveal:not(.visible)');
     if (elements.length === 0) return;
@@ -24,5 +25,5 @@ export function useIntersectionObserver(deps = []) {
     });
 
     return () => observer.disconnect();
-  }, deps);
+  }, [clave]);
 }

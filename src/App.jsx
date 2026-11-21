@@ -167,7 +167,7 @@ const App = () => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
 
-  useIntersectionObserver([pathname, search]);
+  useIntersectionObserver(pathname + search);
   useTituloPagina();
 
   // Misma firma que antes ('menu', 'eventos?tipo=catering'), ahora con URL real

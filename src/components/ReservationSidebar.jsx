@@ -68,6 +68,8 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
   const dias = diasDisponibles(ahora, ultimaHora);
 
   // Al abrir: precarga sucursal, guarda el foco previo y lo devuelve al cerrar
+  // (solo depende de isOpen a propósito: corre al abrir, no cada vez que cambia un campo)
+  /* eslint-disable react-hooks/exhaustive-deps */
   useEffect(() => {
     if (!isOpen) return;
     // Si abren desde otra sucursal distinta a la del borrador, se empieza de nuevo con esa
@@ -83,6 +85,7 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
       focoPrevio.current?.focus?.();
     };
   }, [isOpen]);
+  /* eslint-enable react-hooks/exhaustive-deps */
 
   // Esc cierra y el Tab queda atrapado dentro del panel
   useEffect(() => {
