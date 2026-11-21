@@ -15,6 +15,7 @@ const Header = ({ onReservationClick, onNavigate }) => {
   const [pasadoHero, setPasadoHero] = useState(false);
   const [oculta, setOculta] = useState(false);
   const ultimaY = useRef(0);
+  const volverAlCerrar = useRef(true); // false cuando el menú se cierra porque se eligió un enlace
 
   // En el inicio el hero ya trae "Reservar mesa"; el botón de la barra aparece al bajar.
   // La barra se esconde al bajar y vuelve en cuanto subes un poco (con un margen para no parpadear).
@@ -45,7 +46,9 @@ const Header = ({ onReservationClick, onNavigate }) => {
     document.documentElement.classList.toggle('nav-oculta', barraOculta);
   }, [barraOculta]);
 
-  const closeAll = () => {
+  // `volver` = al cerrar, regresar a la posición de antes (no cuando se cierra para navegar)
+  const closeAll = (volver = true) => {
+    volverAlCerrar.current = volver;
     setIsMenuOpen(false);
     setOpenDropdown(null);
   };
@@ -56,14 +59,14 @@ const Header = ({ onReservationClick, onNavigate }) => {
 
   const handleNavClick = (e, page) => {
     e.preventDefault();
-    if (window.innerWidth <= 1100) closeAll();
+    if (window.innerWidth <= 1100) closeAll(false);
     if (onNavigate) onNavigate(page);
   };
 
   // El nombre de la sección siempre lleva a su página; en móvil, la flecha de al lado abre el submenú
   const handleDropbtnClick = (e, page) => {
     e.preventDefault();
-    if (window.innerWidth <= 1100) closeAll();
+    if (window.innerWidth <= 1100) closeAll(!page);
     if (page && onNavigate) onNavigate(page);
   };
 
@@ -116,35 +119,30 @@ const Header = ({ onReservationClick, onNavigate }) => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Menú móvil abierto: la página no se mueve detrás. Al cerrarlo sin elegir nada (Esc, X, tocar fuera,
+  // Reservar) se regresa exactamente a donde estabas; si se eligió un enlace, la navegación ya subió al inicio.
   useEffect(() => {
-    if (isMenuOpen) {
-      const scrollY = window.scrollY;
-      document.body.style.position = 'fixed';
-      document.body.style.top = `-${scrollY}px`;
-      document.body.style.left = '0';
-      document.body.style.right = '0';
-      document.body.style.width = '100%';
-      document.body.classList.add('mobile-menu-open');
-    } else {
-      const scrollY = parseInt(document.body.style.top || '0', 10) * -1;
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.left = '';
-      document.body.style.right = '';
-      document.body.style.width = '';
-      document.body.classList.remove('mobile-menu-open');
-      window.scrollTo({ top: scrollY });
-      ultimaY.current = scrollY; // regresar a la posición no cuenta como "bajar"
-    }
+    if (!isMenuOpen) return undefined;
+    volverAlCerrar.current = true;
+    const y = window.scrollY;
+    const b = document.body.style;
+    b.position = 'fixed';
+    b.top = `-${y}px`;
+    b.left = '0';
+    b.right = '0';
+    b.width = '100%';
+    document.body.classList.add('mobile-menu-open');
     return () => {
-      const scrollY = parseInt(document.body.style.top || '0', 10) * -1;
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.left = '';
-      document.body.style.right = '';
-      document.body.style.width = '';
+      b.position = '';
+      b.top = '';
+      b.left = '';
+      b.right = '';
+      b.width = '';
       document.body.classList.remove('mobile-menu-open');
-      if (scrollY) window.scrollTo({ top: scrollY });
+      if (volverAlCerrar.current) {
+        window.scrollTo({ top: y });
+        ultimaY.current = y; // regresar a la posición no cuenta como "bajar"
+      }
     };
   }, [isMenuOpen]);
 
@@ -199,7 +197,7 @@ const Header = ({ onReservationClick, onNavigate }) => {
               </>
             )}
             {SUCURSALES.flatMap(s => s.delivery.map(d => (
-              <a key={`${s.id}-${d.app}`} href={d.url} target="_blank" rel="noopener noreferrer" onClick={closeAll}>
+              <a key={`${s.id}-${d.app}`} href={d.url} target="_blank" rel="noopener noreferrer" onClick={() => closeAll()}>
                 {s.nombreCorto} · {d.app}
               </a>
             )))}
