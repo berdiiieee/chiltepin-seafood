@@ -4,9 +4,9 @@ Lo que salió de la revisión técnica del sitio (noviembre 2026) y le toca al b
 completo de cada endpoint está en [`BACKEND.md`](BACKEND.md); aquí solo va lo que falta, por prioridad, con cómo
 comprobarlo.
 
-**Quién y cómo:** el backend y el panel son de Alerion (AlerionMx); el sitio (front) es de Emilio (berdiiieee).
-- Al resolver un punto, márcalo con `[x]` y la fecha (en un PR, como todo lo demás) y avisa: varios puntos
-  destraban algo del sitio (p. ej. encender Turnstile o publicar con el dominio real).
+**Cómo usar esta lista:**
+- Al resolver un punto, márcalo con `[x]` y la fecha (en un PR, como todo lo demás) y avísale al equipo: varios
+  puntos destraban algo del sitio (p. ej. encender Turnstile o publicar con el dominio real).
 - Si cambia algo del contrato (campos, mensajes, códigos de respuesta), actualiza también `BACKEND.md`.
 - Cada punto dice qué hace ya el sitio, para que sepas qué te va a llegar.
 
