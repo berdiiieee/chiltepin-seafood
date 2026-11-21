@@ -41,6 +41,9 @@ previa de Vercel si se usan, con métodos `GET, POST` y la cabecera `Content-Typ
   | `5xx`, HTML o sin respuesta | "El servidor no está disponible…" / "No pudimos conectar…" | Traducido |
 
   Los mensajes de error del backend deben estar **en español y dirigidos al visitante**, porque se muestran tal cual.
+  Si un mensaje parece técnico (palabras de validación en inglés como `should`/`must`/`property`, nombres de campo
+  en camelCase o con `_`, llaves o corchetes, o más de 200 caracteres), el sitio muestra el genérico "Revisa los
+  datos del formulario." y lo deja en la consola (`src/api/errores.js`).
 - **Campos desconocidos:** hoy el backend los rechaza (`property X should not exist`). Por eso el sitio no manda
   nada fuera de lo listado aquí.
 
