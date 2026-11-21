@@ -1408,19 +1408,30 @@ html.vt-pagina::view-transition-group(cabecera-sitio) { animation-duration: 0.45
 
 /* === Splash (src/components/Splash.jsx): "Chiltepin" se escribe a mano de la C a la n (una máscara de
    trazos gruesos va descubriendo el logo en orden de escritura), aparece el chiltepín sobre la i, se dibuja
-   el ornamento, sale el lema y la pantalla sube como cortina con filo rojo. Sin brillo de fondo.
+   el ornamento y sale el lema. Al salir, ornamento y lema se desvanecen y el logo viaja a su lugar en la barra
+   (Splash.jsx mide y pone --dx, --dy y --s) mientras el fondo se desvanece. Sin brillo de fondo.
    Los tiempos dependen de --fin (s en que termina la palabra), que calcula Splash.jsx. === */
 html.con-splash { overflow: hidden; }
+/* El logo de la barra espera oculto (visibility, no opacity: al desmontar la splash aparece al instante, sin fundido) */
+html.con-splash header .logo-img { visibility: hidden; }
 .splash {
   --fin: 2.6s;
-  position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; overflow: hidden;
-  background: var(--bg-color); border-bottom: 3px solid var(--accent-color); cursor: pointer;
-  transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1);
+  position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; cursor: pointer;
 }
-.splash.saliendo { transform: translateY(calc(-100% - 3px)); }
-.splash-centro { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; transition: opacity 0.45s ease, transform 0.9s cubic-bezier(0.76, 0, 0.24, 1); }
-.splash.saliendo .splash-centro { opacity: 0; transform: translateY(-48px); }
-.splash-logo { display: block; width: clamp(240px, 24vw, 320px); height: auto; overflow: visible; }
+/* El fondo va aparte para desvanecerse sin arrastrar al logo que viaja */
+.splash::before { content: ''; position: absolute; inset: 0; background: var(--bg-color); transition: opacity 0.55s ease 0.25s; }
+.splash.saliendo::before { opacity: 0; }
+.splash-centro { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.splash-resto { display: flex; flex-direction: column; align-items: center; gap: 22px; transition: opacity 0.3s ease; }
+.splash.saliendo .splash-resto { opacity: 0; }
+.splash-logo { display: block; width: clamp(240px, 24vw, 320px); height: auto; overflow: visible; transform-origin: 0 0; }
+.splash.saliendo .splash-logo { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--s, 1)); transition: transform 0.85s var(--curva); }
+/* Si se salta a media escritura, el logo viaja completo */
+.splash.saliendo .splash-trazo { animation: none; stroke-dashoffset: 0; }
+.splash.saliendo .splash-chile { animation: none; opacity: 1; transform: none; }
+.splash.saliendo .splash-limpia { animation: none; opacity: 1; }
+/* Sin logo en la barra: fundido simple */
+.splash-fundido.saliendo .splash-logo { opacity: 0; transform: none; transition: opacity 0.5s ease; }
 /* La pluma: cada trazo se dibuja a su turno (--ini) y a velocidad pareja (--dur proporcional a su largo) */
 .splash-trazo { stroke-dasharray: 1 2; stroke-dashoffset: 1.01; animation: splashPluma var(--dur, 0.2s) cubic-bezier(0.37, 0, 0.63, 1) var(--ini, 0s) forwards; }
 .splash-chile { opacity: 0; transform-box: fill-box; transform-origin: 50% 80%; transform: scale(0.3); animation: splashBrota 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--fin) forwards; }

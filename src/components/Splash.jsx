@@ -4,10 +4,10 @@ import { useT } from '../context/Preferencias';
 // Pantalla de bienvenida: solo la primera vez que se abre el sitio en esa pestaña (sessionStorage),
 // en cualquier página. Si recargas, ya no sale. Se monta en App.jsx, fuera de .pagina.
 // Secuencia: el logo "Chiltepin" se escribe a mano (de la C a la n) → aparece el chiltepín sobre la i →
-// el chiltepín del ornamento se dibuja y sus líneas se estiran → lema → la pantalla sube como cortina.
-// Un clic o cualquier tecla la adelanta.
+// el chiltepín del ornamento se dibuja y sus líneas se estiran → lema → ornamento y lema se desvanecen y el
+// logo viaja hasta su lugar en la barra mientras el fondo se desvanece. Un clic o cualquier tecla la adelanta.
 const CLAVE = 'splashShown';
-const SALIDA = 900; // ms de la cortina
+const SALIDA = 900; // ms del viaje del logo a la barra
 
 // La "pluma": trazos sobre el logo (PNG de 440x194) en el orden en que se escribe en cursiva.
 // Cada trazo es una máscara gruesa que va descubriendo los píxeles por donde pasa. Para ajustarlos se
@@ -74,6 +74,21 @@ export default function Splash({ onFin }) {
     return () => { clearTimeout(id); window.removeEventListener('keydown', saltar); html.classList.remove('con-splash'); };
   }, [fin]);
 
+  // Salida "logo a la barra" (FLIP): se mide dónde está el logo de la splash y dónde el de la barra y se
+  // anima el desplazamiento y la escala (mismo PNG, escala uniforme). Se mide en vivo, así sirve en cualquier
+  // pantalla. Sin logo en la barra (o sin medida) queda un fundido simple.
+  useLayoutEffect(() => {
+    if (!saliendo) return;
+    const logo = raiz.current.querySelector('.splash-logo');
+    const destino = document.querySelector('header .logo-img');
+    const a = logo.getBoundingClientRect();
+    const b = destino?.getBoundingClientRect();
+    if (!b || !b.width || !a.width) { raiz.current.classList.add('splash-fundido'); return; }
+    logo.style.setProperty('--dx', `${(b.left - a.left).toFixed(2)}px`);
+    logo.style.setProperty('--dy', `${(b.top - a.top).toFixed(2)}px`);
+    logo.style.setProperty('--s', (b.width / a.width).toFixed(4));
+  }, [saliendo]);
+
   useEffect(() => {
     if (!saliendo) return undefined;
     const id = setTimeout(onFin, SALIDA);
@@ -107,18 +122,20 @@ export default function Splash({ onFin }) {
           </defs>
           <image href="/img/logos/logo_chilte.png" width="440" height="194" mask="url(#splash-pluma)" />
         </svg>
-        <div className="splash-orn">
-          <span className="splash-linea" />
-          <svg viewBox="0 0 32 32" width="44" height="44">
-            <path
-              pathLength="1"
-              d="M21 8c4 2 6 7 3 12-3 5-9 7-16 6 7-1 11-5 12-10 .5-3-.5-5-3-6M21 8c0-2 1-3 3-4"
-              fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"
-            />
-          </svg>
-          <span className="splash-linea" />
+        <div className="splash-resto">
+          <div className="splash-orn">
+            <span className="splash-linea" />
+            <svg viewBox="0 0 32 32" width="44" height="44">
+              <path
+                pathLength="1"
+                d="M21 8c4 2 6 7 3 12-3 5-9 7-16 6 7-1 11-5 12-10 .5-3-.5-5-3-6M21 8c0-2 1-3 3-4"
+                fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"
+              />
+            </svg>
+            <span className="splash-linea" />
+          </div>
+          <p className="splash-lema">{t('splash.lema')}</p>
         </div>
-        <p className="splash-lema">{t('splash.lema')}</p>
       </div>
     </div>
   );
