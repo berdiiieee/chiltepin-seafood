@@ -19,6 +19,7 @@ import CheckoutPage from './pages/CheckoutPage';
 import SeguimientoPage from './pages/SeguimientoPage';
 import TerminosPage from './pages/TerminosPage';
 import { BarraPedido, PanelPedido } from './components/PedidoFlotante';
+import ModalAviso from './components/ModalAviso';
 import { PEDIDOS_ACTIVOS } from './config/api';
 import { useIntersectionObserver } from './hooks/useIntersectionObserver';
 import { buscarSucursal } from './config/negocio';
@@ -167,7 +168,7 @@ const App = () => {
   // Si ya estás en esa página (p. ej. "Sucursales" estando en Sucursales), solo sube
   const navigate = useCallback((page) => irA(toPath(page)), [irA]);
 
-  const handleModalAccept = () => setModalData(null);
+  const handleModalAccept = useCallback(() => setModalData(null), []);
 
   return (
     <div className={pageLoaded ? 'page-loaded' : ''}>
@@ -198,14 +199,7 @@ const App = () => {
         <Footer onJobClick={(msg) => setModalData(msg)} onNavigate={navigate} />
       </div>
 
-      {modalData && (
-        <div className="modal-overlay active" onClick={handleModalAccept}>
-          <div className="modal-box" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
-            <p>{modalData}</p>
-            <button className="btn-submit-event" onClick={handleModalAccept} style={{ marginTop: 20 }}>{t('comun.aceptar')}</button>
-          </div>
-        </div>
-      )}
+      {modalData && <ModalAviso mensaje={modalData} onCerrar={handleModalAccept} />}
 
       <button
         type="button"

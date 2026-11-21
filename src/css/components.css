@@ -2156,3 +2156,10 @@ header .dropdown-separador { display: block; padding: 10px 18px 4px; margin-top:
    - "Lo fresco se nota": el original 1080p a 7.5 Mbps (antes 2.9; se pixeleaba).
    - "Tú celebras": recorte 2160×1440 del original 4K vertical, centrado en el plato; en 2560 px apenas se estira. */
 .banda-servicio video[data-calidad="alta"] { object-position: 50% 38%; }
+
+/* Pie: "Bolsa de trabajo" abre un aviso, así que es un botón que se ve igual que los enlaces de al lado */
+.pie-boton-enlace { background: none; border: 0; padding: 0; font: inherit; color: var(--g-8f8f8f); cursor: pointer; transition: color 0.3s; }
+.pie-boton-enlace:hover { color: var(--text-color); }
+@media (max-width: 1100px) {
+  .pie-movil-enlaces .pie-boton-enlace { display: inline-flex; align-items: center; min-height: 36px; color: var(--g-bdbdbd); }
+}

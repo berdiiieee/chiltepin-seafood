@@ -100,7 +100,7 @@ const Footer = ({ onJobClick }) => {
         </div>
         <span className="pie-legal-links">
           <span>© {new Date().getFullYear()} Chiltepin Seafood</span>
-          <a href="#" onClick={e => { e.preventDefault(); onJobClick?.(t('pie.bolsaMensaje')); }}>{t('pie.bolsa')}</a>
+          <button type="button" className="pie-boton-enlace" onClick={() => onJobClick?.(t('pie.bolsaMensaje'))}>{t('pie.bolsa')}</button>
           <Link to={AVISO_PRIVACIDAD_RUTA}>{t('pie.privacidad')}</Link>
           {prefs}
         </span>
@@ -120,7 +120,7 @@ const Footer = ({ onJobClick }) => {
           <a href={FACEBOOK.url} target="_blank" rel="noopener noreferrer">Facebook</a>
           {wa && <a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
           <Link to={AVISO_PRIVACIDAD_RUTA}>{t('pie.privacidad')}</Link>
-          <a href="#" onClick={e => { e.preventDefault(); onJobClick?.(t('pie.bolsaMensaje')); }}>{t('pie.bolsa')}</a>
+          <button type="button" className="pie-boton-enlace" onClick={() => onJobClick?.(t('pie.bolsaMensaje'))}>{t('pie.bolsa')}</button>
           <span>© {new Date().getFullYear()}</span>
         </p>
       </div>
