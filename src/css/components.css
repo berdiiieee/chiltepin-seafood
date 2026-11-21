@@ -1869,17 +1869,6 @@ html.con-splash { overflow: hidden; }
 .res-horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
 .res-horas .res-op { font-size: 0.95rem; padding: 6px 0 9px; min-height: 38px; }
 
-.res-otra { background: none; border-top: 0; border-left: 0; border-right: 0; cursor: pointer; margin-top: 10px; font-size: 0.95rem; }
-.res-fecha-otra {
-  display: block; width: 100%; margin-top: 8px; padding: 8px 0 10px; border: 0; border-radius: 0; outline: none; cursor: pointer;
-  background-color: transparent; color: var(--text-color); color-scheme: dark;
-  font-family: var(--font-headings); font-size: 1.05rem; letter-spacing: 0.02em;
-  background-image: linear-gradient(var(--accent-color), var(--accent-color)), linear-gradient(var(--g-444), var(--g-444));
-  background-size: 0% 1px, 100% 1px; background-position: left bottom; background-repeat: no-repeat;
-  transition: background-size 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-.res-fecha-otra:focus { background-size: 100% 1px, 100% 1px; }
-:root[data-tema="claro"] .res-fecha-otra { color-scheme: light; }
 .res-grupo .field-error { margin: 6px 0 0; }
 .res-regla { margin: 8px 0 0; font-size: 0.82rem; line-height: 1.4; color: var(--text-muted); }
 

@@ -72,6 +72,25 @@ export function sumarDias(fechaIso, dias) {
   return new Date(Date.UTC(y, m - 1, d + dias)).toISOString().slice(0, 10);
 }
 
+/** Día de la semana (0 = domingo) de una fecha YYYY-MM-DD, sin depender de la zona del visitante. */
+export function diaDeSemana(fechaIso) {
+  const [y, m, d] = fechaIso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+/**
+ * Último día que se puede reservar: hoy + N días hábiles (los de RESERVACIONES.dias; sábados y domingos no
+ * cuentan). Con 5: un miércoles → el miércoles siguiente; un sábado o domingo → el viernes de la semana que entra.
+ */
+export function ultimoDiaReservable(hoyIso, habiles = RESERVACIONES.maxDiasHabilesAdelante) {
+  let fecha = hoyIso;
+  for (let n = 0; n < habiles;) {
+    fecha = sumarDias(fecha, 1);
+    if (RESERVACIONES.dias.includes(diaDeSemana(fecha))) n++;
+  }
+  return fecha;
+}
+
 /** "2026-11-21" + 18 meses -> "2028-05-21"; si el mes no tiene ese día, el último del mes (31 ene + 1 = 28/29 feb). */
 export function sumarMeses(fechaIso, meses) {
   const [y, m, d] = fechaIso.split('-').map(Number);

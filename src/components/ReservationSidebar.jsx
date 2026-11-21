@@ -6,25 +6,23 @@ import Campo from './Campo';
 import AvisoFormulario from './AvisoFormulario';
 import AvisoEspera from './AvisoEspera';
 import { SUCURSALES, RESERVACIONES, TELEFONO, TELEFONO_LINK, CORREO_CONTACTO, buscarSucursal } from '../config/negocio';
-import { ahoraEnDurango, aMinutos, formatoHora, formatoFechaLarga, horasDeReservacion, sumarDias } from '../utils/horario';
+import { ahoraEnDurango, aMinutos, formatoHora, formatoFechaLarga, horasDeReservacion, sumarDias, ultimoDiaReservable } from '../utils/horario';
 import { useT } from '../context/Preferencias';
 
 const PERSONAS = Array.from({ length: RESERVACIONES.maxPersonasEnLinea }, (_, i) => String(i + 1));
 const MAS = `${RESERVACIONES.maxPersonasEnLinea + 1}+`;
 const trazo = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' };
 
-const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // Próximos días hábiles (los que se pueden reservar); hoy solo si aún queda una hora disponible
-function diasDisponibles(ahora, ultimaHora, cuantos = 5) {
-  const base = new Date(`${ahora.fecha}T12:00:00`);
+function diasDisponibles(ahora, ultimaHora) {
+  const ultimo = ultimoDiaReservable(ahora.fecha);
   const dias = [];
-  for (let i = 0; dias.length < cuantos && i < 14; i++) {
-    const d = new Date(base);
-    d.setDate(base.getDate() + i);
+  for (let i = 0, iso = ahora.fecha; iso <= ultimo; iso = sumarDias(ahora.fecha, ++i)) {
+    const d = new Date(`${iso}T12:00:00`);
     if (!RESERVACIONES.dias.includes(d.getDay())) continue;
     if (i === 0 && ahora.minutos >= ultimaHora) continue;
-    dias.push({ iso: isoLocal(d), desde: i, d });
+    dias.push({ iso, desde: i, d });
   }
   return dias;
 }
@@ -36,6 +34,7 @@ function vigencia(fecha, hora, ultimaHora) {
   if (!fecha) return null;
   const ya = ahoraEnDurango();
   if (fecha < ya.fecha) return { campo: 'fecha', clave: 'reservas.errFechaPasada' };
+  if (fecha > ultimoDiaReservable(ya.fecha)) return { campo: 'fecha', clave: 'reservas.errFechaLejana' };
   if (fecha !== ya.fecha) return null;
   if (ya.minutos >= ultimaHora) return { campo: 'fecha', clave: 'reservas.sinHorasHoy' };
   if (hora && aMinutos(hora) <= ya.minutos) return { campo: 'hora', clave: 'reservas.errHoraPasada' };
@@ -55,8 +54,6 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
   const [enviando, setEnviando] = useState(false);
   const enviandoRef = useRef(false); // candado: el estado tarda un render; dos clics rápidos no mandan dos veces
   const [errorEnvio, setErrorEnvio] = useState('');
-  const [otraFecha, setOtraFecha] = useState(false);
-  const fechaRef = useRef(null);
   const panelRef = useRef(null);
   const focoPrevio = useRef(null);
   const { t, idioma } = useT();
@@ -118,7 +115,7 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
   const descartarVencida = () => {
     const v = vigencia(fecha, hora, ultimaHora);
     if (!v) return false;
-    if (v.campo === 'fecha') { setFecha(''); setOtraFecha(false); }
+    if (v.campo === 'fecha') setFecha('');
     setHora('');
     setErrors({ [v.campo]: t(v.clave) });
     setStep(1);
@@ -134,8 +131,8 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
       setFecha('');
       return;
     }
-    if (value && value > sumarDias(ahoraEnDurango().fecha, RESERVACIONES.maxDiasAdelante)) {
-      setError('fecha', t('reservas.errFechaLejana', { dias: RESERVACIONES.maxDiasAdelante }));
+    if (value && value > ultimoDiaReservable(ahoraEnDurango().fecha)) {
+      setError('fecha', t('reservas.errFechaLejana'));
       setFecha('');
       return;
     }
@@ -212,7 +209,6 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
   };
 
   const reiniciar = () => {
-    setOtraFecha(false);
     setStep(1);
     setSucursal('');
     setPersonas('');
@@ -232,13 +228,6 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
 
   const diaCorto = (d) => new Intl.DateTimeFormat(idioma === 'en' ? 'en-US' : 'es-MX', { weekday: 'short' }).format(d).replace('.', '');
   const resumen = `${personas} ${personas === '1' ? t('reservas.persona1') : t('reservas.personasN')} · ${fecha ? formatoFechaLarga(fecha, idioma) : ''} · ${hora ? formatoHora(hora, idioma).replace(/ /g, '\u00A0') : ''}`;
-  const mostrarOtra = otraFecha || (fecha && !dias.some(d => d.iso === fecha));
-
-  const abrirOtraFecha = () => {
-    setOtraFecha(true);
-    setTimeout(() => { fechaRef.current?.focus(); try { fechaRef.current?.showPicker?.(); } catch { /* sin selector */ } }, 30);
-  };
-
   const Err = ({ id }) => (
     <p id={`res-err-${id}`} className={`field-error${errors[id] ? ' visible' : ''}`} role={errors[id] ? 'alert' : undefined}>{errors[id] || ''}</p>
   );
@@ -317,20 +306,6 @@ const ReservationSidebar = ({ isOpen, onClose, initialData }) => {
                         </button>
                       ))}
                     </div>
-                    {mostrarOtra ? (
-                      <input
-                        ref={fechaRef}
-                        type="date"
-                        className="res-fecha-otra"
-                        aria-label={t('reservas.fecha')}
-                        min={ahora.fecha}
-                        max={sumarDias(ahora.fecha, RESERVACIONES.maxDiasAdelante)}
-                        value={fecha}
-                        onChange={e => onFecha(e.target.value)}
-                      />
-                    ) : (
-                      <button type="button" className="link-flecha res-otra" onClick={abrirOtraFecha}>{t('reservas.otraFecha')} <span aria-hidden="true">→</span></button>
-                    )}
                     <Err id="fecha" />
                     <p className="res-regla">{t('reservas.regla')}</p>
                   </fieldset>

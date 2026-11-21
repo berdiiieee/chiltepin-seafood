@@ -34,10 +34,11 @@ La zona horaria del negocio es la de Durango: `America/Monterrey` (sin horario d
   | `fecha` hoy y `hora` ya pasada | "Esa hora ya pasó. Elige otra." |
   | `fecha` en sábado o domingo | "Reservamos de lunes a viernes." |
   | `hora` fuera de 11:30–18:30 o no múltiplo de 30 min | "Elige una hora entre 11:30 a. m. y 6:30 p. m." |
-  | `fecha` a más de 60 días | "Reservamos con hasta 60 días de anticipación." |
+  | `fecha` después del 5.º día hábil a partir de hoy (una semana; sábados y domingos no cuentan) | "Reservamos con hasta una semana de anticipación." |
 
 - [ ] **Eventos y catering: validar `fechaEvento`** (`POST /api/catering`): no anterior a hoy (Durango) y no más de
-  18 meses adelante. Hoy se aceptó una cotización para el 1 de enero de 2040.
+  un mes adelante (mismo día del mes siguiente; si no existe, el último día de ese mes). Hoy se aceptó una
+  cotización para el 1 de enero de 2040.
 
 - [ ] **Mensajes de error escritos para el cliente.** En español, el sitio muestra el `message` del backend tal
   cual. Mensajes como `"property idioma should not exist"` o `"personas must not be greater than 500"` el sitio ya

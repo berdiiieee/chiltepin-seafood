@@ -97,7 +97,7 @@ const FormularioEvento = ({ ev, onReservationClick }) => {
     if (!EMAIL_RE.test(form.email.trim())) err.email = t('formularios.errCorreo');
     if (!form.fecha) err.fecha = t('eventos.errFecha');
     else if (form.fecha < hoy) err.fecha = t('eventos.errFechaPasada');
-    else if (form.fecha > maxFecha) err.fecha = t('eventos.errFechaLejana', { meses: EVENTOS_MAX_MESES, telefono: TELEFONO });
+    else if (form.fecha > maxFecha) err.fecha = t('eventos.errFechaLejana', { telefono: TELEFONO });
     const n = Number(form.invitados);
     if (!form.invitados || !Number.isInteger(n) || n < 1) err.invitados = t('eventos.errInvitados');
     else if (n < MIN_INVITADOS) err.invitados = t('eventos.errPocos', { min: MIN_INVITADOS });

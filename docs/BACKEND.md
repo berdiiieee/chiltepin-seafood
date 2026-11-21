@@ -74,13 +74,13 @@ Panel lateral "Reservar mesa", que se abre desde el sitio y desde cada sucursal.
 | `nombre` | 3–100 caracteres; solo letras (con acentos), espacios y `. ' -`. El apóstrofo tipográfico `’` del iPhone se cambia por `'` antes de enviar. | 3–100, "solo letras y espacios" (acepta acentos y `. ' -`; rechaza `’`, números y símbolos) |
 | `telefono` | Exactamente 10 dígitos; se envían **solo los dígitos** | ≤ 20, números/espacios/`+ - ( )`, obligatorio |
 | `email` | Opcional, formato válido, ≤ 255 | (opcional) |
-| `fecha` | `YYYY-MM-DD`, de hoy (hora de Durango) a **60 días** adelante, **solo lunes a viernes** | Formato `YYYY-MM-DD` |
+| `fecha` | `YYYY-MM-DD`, de hoy (hora de Durango) a **una semana** adelante (5 días hábiles después de hoy; sábados y domingos no cuentan), **solo lunes a viernes** | Formato `YYYY-MM-DD` |
 | `hora` | `HH:MM` de 11:30 a 18:30 cada 30 min (hasta una hora antes de cerrar); si es hoy, solo horas futuras | Formato `HH:MM` |
 | `personas` | 1–6. Para 7 o más, el sitio no envía nada y muestra los teléfonos | 1–6 |
 | `sucursal` | `"Chiltepin Plaza Real"` o `"Chiltepin Plaza 450"` | Solo esos dos valores |
 
 **Recomendado en el backend:** validar también lo que hoy solo valida el sitio (lunes a viernes, horario, que la
-fecha y hora no hayan pasado, máximo 60 días adelante). Así nadie puede saltárselo mandando la petición a mano.
+fecha y hora no hayan pasado, máximo una semana adelante). Así nadie puede saltárselo mandando la petición a mano.
 
 ### 3.2 Contacto: `POST /api/contacto`
 ```json
@@ -104,7 +104,7 @@ Página `/eventos`, con dos tipos: eventos privados y catering.
 | `nombre` | 3–100 | 3–100 |
 | `telefono` | Obligatorio, exactamente 10 dígitos; se envían **solo los dígitos** | Obligatorio, ≤ 20, `0-9 espacio + - ( )` |
 | `email` | Obligatorio, válido, ≤ 255 | Obligatorio, válido |
-| `fechaEvento` | `YYYY-MM-DD`, de hoy (hora de Durango) a **18 meses** adelante; más lejos se pide llamar | Formato `YYYY-MM-DD` |
+| `fechaEvento` | `YYYY-MM-DD`, de hoy (hora de Durango) a **un mes** adelante; más lejos se pide llamar | Formato `YYYY-MM-DD` |
 | `personas` | **10–100**. Para más de 100 se pide llamar; el dueño no quiere mostrar el tope | 10–500 |
 | `tipoEvento` | `"Evento Privado"` o `"Catering y Banquetes"` (en español siempre) | 3–50 |
 | `detalles` | Opcional, ≤ 1000 | ≤ 1000 |

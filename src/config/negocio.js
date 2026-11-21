@@ -32,12 +32,14 @@ export const RESERVACIONES = {
   ultimaAntesDeCerrarMin: 60,
   intervaloMin: 30,
   maxPersonasEnLinea: 6,
-  maxDiasAdelante: 60, // hasta cuántos días adelante se puede reservar en línea
-  texto: 'Reservamos de lunes a viernes. Sábados y domingos atendemos por orden de llegada.',
+  // Una semana de anticipación: hasta 5 días hábiles después de hoy (sábados y domingos no cuentan)
+  maxDiasHabilesAdelante: 5,
+  texto: 'Reservamos de lunes a viernes, con hasta una semana de anticipación. Sábados y domingos atendemos por orden de llegada.',
 };
 
 // Cotizaciones de eventos y catering: hasta cuántos meses adelante se aceptan en línea
-export const EVENTOS_MAX_MESES = 18;
+// (si cambia, cambiar también eventos.errFechaLejana en es.js y en.js, que dicen "un mes")
+export const EVENTOS_MAX_MESES = 1;
 
 function rutaGoogleMaps(destino) {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}`;
