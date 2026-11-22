@@ -2105,3 +2105,27 @@ header .dropdown-separador { display: block; padding: 10px 18px 4px; margin-top:
   .link-hero::after, .pie-tel::after, .pie-flecha::after { content: ''; position: absolute; inset: -12px -6px; }
   .cabecera-siguiente-nombre { opacity: 1; transform: none; }
 }
+
+/* Ventanas bajas y celulares en horizontal (≤560 px de alto): la portada cabe en la pantalla con el botón de
+   reservar a la vista (antes medía 560 px fijos y el título y el botón quedaban abajo, fuera de la vista) */
+@media (orientation: landscape) and (max-height: 560px) {
+  .hero .cx { min-height: 280px; height: calc(100svh - var(--header-h)); }
+  .hero-content { padding-bottom: 28px; }
+  .hero-eyebrow, .hero-estado { display: none; }
+  .hero-title { font-size: clamp(1.6rem, 8.5vh, 2.6rem); max-width: 24ch; margin-bottom: 10px; }
+  .hero-sub { margin-bottom: 16px; }
+  .hero-acciones { margin-bottom: 0; }
+  /* Categorías del Menú solo con texto (con iconos tapaban un tercio de la pantalla) */
+  .menu-nav-ico { display: none; }
+  .menu-nav a { padding-top: 11px; padding-bottom: 10px; }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1100px) {
+  /* Menú a pantalla completa: renglones más bajos para que quepa más sin desplazarse */
+  header nav > a, header nav .dropbtn { min-height: 48px; }
+  header nav .btn-reservations { margin-top: 18px; }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 700px) {
+  /* En celular los controles del carrusel van en su propio renglón abajo del texto */
+  .hero-content { padding-bottom: 72px; }
+  .cx-hero .cx-controls { bottom: 22px; }
+}
