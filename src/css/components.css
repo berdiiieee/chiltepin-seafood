@@ -638,16 +638,18 @@ footer.pie { margin-top: 56px; padding: 0 0 28px; border-top: 1px solid var(--g-
   border: 0;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.35);
-  overflow: hidden;
+  /* Sin overflow: hidden: recortaría el ::after y el área táctil volvería a ser de 14 × 4 px.
+     El relleno se redondea solo (border-radius: inherit) y no se sale del punto. */
   cursor: pointer;
   transition: width 0.45s cubic-bezier(0.22, 0.61, 0.36, 1), background 0.3s;
 }
-.cx-dot::after { inset: -10px -3px; }
+.cx-dot::after { inset: -10px -3px; } /* área táctil de 20 × 24 px */
 .cx-dot:hover { background: rgba(255, 255, 255, 0.6); }
 .cx-dot.active { width: 46px; background: rgba(255, 255, 255, 0.3); }
 .cx-dot-fill {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background: var(--accent-color);
   transform-origin: left center;
   transform: scaleX(0);
