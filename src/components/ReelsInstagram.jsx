@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { INSTAGRAM } from '../config/negocio';
 import { POSTS_INSTAGRAM } from '../data/instagram';
 import { useT } from '../context/Preferencias';
-import { useEsMovil } from '../hooks/useEsMovil';
+import { useEsMovil, useEsTablet } from '../hooks/useEsMovil';
 
 // Elige n al azar sin repetir
 const alAzar = (lista, n) => [...lista].sort(() => Math.random() - 0.5).slice(0, n);
@@ -14,9 +14,13 @@ const ReelsInstagram = () => {
   const seccion = useRef(null);
   const [cargar, setCargar] = useState(false);
   const [listos, setListos] = useState({});
-  // Celular: una sola publicación (las otras dos no se ven, así que tampoco se cargan)
+  // Celular: una sola publicación; tablet: dos (tres columnas quedaban más angostas que el embed de
+  // Instagram, ~326 px). Las que no se ven tampoco se cargan.
   const esMovil = useEsMovil();
-  const visibles = esMovil ? posts.slice(0, 1) : posts;
+  const esTablet = useEsTablet();
+  const visibles = posts.slice(0, esMovil ? 1 : esTablet ? 2 : 3);
+  // En celular y tablet cada marco toma la altura real que avisa Instagram (no se corta abajo)
+  const alturaReal = esMovil || esTablet;
 
   // Instagram avisa la altura real de cada publicación (mensaje "MEASURE"); en celular el marco
   // toma esa altura para no cortar la parte de abajo (likes y "View more on Instagram")
@@ -62,7 +66,7 @@ const ReelsInstagram = () => {
           <div
             className={`reel${listos[r.codigo] ? ' listo' : ''}`}
             key={r.codigo}
-            style={esMovil && alturas[r.codigo] ? { height: alturas[r.codigo] } : undefined}
+            style={alturaReal && alturas[r.codigo] ? { height: alturas[r.codigo] } : undefined}
           >
             {cargar && <iframe
               ref={el => { marcos.current[r.codigo] = el; }}
