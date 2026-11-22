@@ -2129,3 +2129,10 @@ header .dropdown-separador { display: block; padding: 10px 18px 4px; margin-top:
   .hero-content { padding-bottom: 72px; }
   .cx-hero .cx-controls { bottom: 22px; }
 }
+
+/* Pantallas muy angostas (Galaxy Fold, 280 px, o una ventana mínima): los títulos de sección de una sola
+   palabra larga ("Encuéntranos") y las apps de A domicilio ya no se salen de la pantalla */
+@media (max-width: 340px) {
+  .titulo-seccion { font-size: min(2.2rem, 10.5vw); }
+  .delivery-apps { flex-wrap: wrap; gap: 8px 20px; }
+}
