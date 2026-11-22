@@ -195,6 +195,7 @@ Resumen:
 
 | Versión | De qué trató |
 |---|---|
+| **v5.8** | Cualquier tamaño de ventana y tablets: menú hamburguesa en Chrome, barra a 1101–1279 px, celular en horizontal, Fold y ultra anchos |
 | **v5.7.1** | Pedidos a domicilio (apagados): mapa, Turnstile del checkout, seguimiento, hora vencida, cancelar y resumen |
 | **v5.7** | Tipografías desde el propio sitio y SEO listo para el dominio (`VITE_SITE_URL`: canonical, sitemap, datos del restaurante) |
 | **v5.6.1** | Correcciones de la auditoría de la v5.6: puntos del carrusel del Inicio, campo trampa y orden para encender Turnstile |

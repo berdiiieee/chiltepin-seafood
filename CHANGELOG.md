@@ -8,6 +8,49 @@ README enlaza aquí. El detalle de cada cambio está en los commits, que describ
 
 ---
 
+## v5.8: cualquier tamaño de ventana y tablets (22 nov 2026)
+
+Lo aprobado se ve igual: celular en vertical y escritorio desde 1280 px. Se comparó píxel a píxel contra la v5.6.1 en
+13 páginas a 360, 390, 430, 1280, 1440, 1512, 1920 y 2560 px.
+
+**🟢 Visible**
+- **Celular en horizontal y ventanas bajas (≤560 px de alto):** la portada cabe en la pantalla con el título, el texto y
+  "Reservar mesa" a la vista. Antes medía 560 px fijos y el botón quedaba fuera. Las categorías del Menú van sin iconos
+  para no tapar un tercio de la pantalla, y el menú a pantalla completa tiene renglones más bajos.
+- **Tablet (701–1100 px):** Instagram en dos columnas, con la altura real de cada publicación. Las tres columnas quedaban
+  más angostas que el embed (~326 px).
+- **Pantallas táctiles de cualquier tamaño (iPad):** los enlaces chicos tienen el área para el dedo que ya tenían en
+  celular, y el nombre de la otra sucursal junto a la flecha se ve sin pasar el mouse.
+- **Monitores de más de 2560 px (ultra anchos, 4K al 100 %):** el texto y las columnas siguen creciendo un poco, hasta 24 px
+  de base. Hasta 2560 px nada cambia.
+
+**🔧 Corregido**
+- **Menú hamburguesa en Chrome y Android (≤1100 px):** en la versión publicada se abría en una franja de 34 px en vez de a
+  pantalla completa. Al minificar el CSS se perdía `backdrop-filter: none` porque iba junto a su copia con prefijo
+  `-webkit-`, y el desenfoque de la barra encerraba al menú. En Safari y en `npm run dev` no se notaba.
+- **Barra de escritorio entre 1101 y 1279 px (ventana angosta, iPad horizontal):** "Reservar mesa" y las flechas de los
+  submenús se partían en dos renglones. El espacio entre enlaces ahora crece poco a poco hasta el de siempre en 1280 px.
+- **Galerías del Inicio ("Del mar a tu mesa") y de Sucursales ("Ven a vernos"):**
+  - **Tablet (701–1100 px):** en el Inicio las columnas terminaban a distinta altura, con la orilla de abajo dispareja y
+    un hueco. Ahora el mosaico tiene proporción 5:4 y cierra parejo abajo, como en escritorio. En Sucursales las tres
+    fotos salían unas apaisadas y otras verticales; ahora son tres verticales iguales con la del centro más baja.
+  - **1101–1279 px:** estiradas a la altura del texto quedaban como tiras angostas (proporción de 0.35 a 0.57). Ahora son
+    dos columnas, con la proporción de una laptop de 1440 px, y las fotos que no caben siguen en el visor (decisión del dueño).
+- **Pantallas de 280–340 px (Galaxy Fold, ventana mínima):** "Encuéntranos" y las apps de A domicilio se salían de la pantalla.
+- **Fotos borrosas en tablet:** Nuestra historia, A domicilio y Sucursales declaraban un ancho de foto (`sizes`) distinto al
+  real, y el navegador bajaba una versión a la mitad del tamaño necesario.
+
+**⚙️ Interno**
+- `src/utils/cortes.js`: los cortes de 700 y 1100 px en un solo lugar para el JS. `Header.jsx` y `EventsPage.jsx` ya no
+  repiten `window.innerWidth <= …`. Hook `useConsulta(consulta)` y `useEsTablet()` en `hooks/useEsMovil.js`.
+- Prueba nueva `cortes.test.js`: los cortes del JS existen en el CSS, y no vuelve el par `backdrop-filter: none` +
+  `-webkit-backdrop-filter: none` que rompía el menú.
+- Revisión con un barrido automático en Chromium y WebKit: 280–3840 px, 17 dispositivos (celulares y tablets en vertical
+  y horizontal), 13 páginas, inglés, modo claro, pedidos en demo, menú abierto y panel de reservas. Sin desbordes, recortes
+  ni encimados.
+
+---
+
 ## v5.7.1: pedidos a domicilio, correcciones del front (22 nov 2026)
 
 Los pedidos siguen apagados en producción (`VITE_PEDIDOS=off`): el visitante no nota nada. Son las fallas de pedidos
