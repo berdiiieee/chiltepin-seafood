@@ -1,0 +1,133 @@
+# Historial de cambios
+
+Qué cambió en cada versión del sitio, de la más nueva a la más vieja. Cada versión agrupa lo que ve el visitante, lo que
+se corrigió y lo que solo toca a quien desarrolla. Se actualiza con cada PR a `main` (una entrada nueva arriba) y el
+README enlaza aquí. El detalle de cada cambio está en los commits, que describen el problema que resolvían.
+
+**Cómo leerlo:** 🟢 lo nota el visitante · 🔧 corrección de un error · ⚙️ interno (código, herramientas, dependencias).
+
+---
+
+## v5.6: limpieza, calidad y rendimiento (21 nov 2026)
+
+Sin cambios de diseño: el sitio se ve igual, pesa menos y está mejor protegido contra errores.
+
+**🟢 Más rápido**
+- Las fotos se sirven en WebP con varios tamaños: el navegador baja la que le conviene según la pantalla.
+- Los carruseles piden solo la foto que se ve y sus vecinas, no todas a la vez (el de Plaza Real tiene 8).
+- Peso de las imágenes del Inicio: de ~5.0 MB a ~2.1 MB en una computadora, y de ~4.4 MB a ~2.2 MB en un celular de pantalla 3x.
+
+**🔧 Corregido**
+- **Celular de 360 px:** el bloque "Del mar a tu mesa" se salía de la pantalla y cortaba el título y el texto por la derecha.
+  Probado de 360 a 1180 px, en los dos temas, con Chromium y WebKit (Safari): sin desbordes.
+- **Formularios con Turnstile encendido:** el botón de enviar espera el token ("Verificando…") para que el primer envío no
+  salga sin la cabecera. Si Turnstile no carga, falla o tarda más de 10 s, el botón se libera y la petición sale sin cabecera
+  (el backend decide; ver `docs/PENDIENTES_BACKEND.md` §1).
+
+**⚙️ Interno**
+- `react-router-dom` 7 (cierra los 2 avisos de `npm audit`; el JS comprimido crece ~8 KB), React 19.3 y plugin de Vite 6.3.
+- ESLint, 49 pruebas con Vitest y un GitHub Action que corre lint, pruebas y build en cada PR (`npm run check` hace lo mismo en local).
+  Las pruebas cubren horarios de Durango, último día reservable, fechas de eventos, teléfonos, rutas, menú, reglas de pedidos,
+  diccionarios es/en, SEO por ruta, mensajes de error e imágenes.
+- `npm run imagenes` genera los WebP y `src/data/imagenes.json`; las fotos originales no se tocan.
+- Limpieza: unas 200 reglas de CSS de clases que ya no existen (`styles.css` baja de 34 a 18 KB), un hook sin uso y dos fotos
+  duplicadas o sin uso. Comprobado con capturas antes y después de 13 rutas × 3 tamaños × 2 temas, sin diferencias.
+- Docs: la lista del backend aclara cómo se comporta Turnstile.
+
+---
+
+## v5.5: revisión técnica, fase 3 (21 nov 2026)
+
+**🟢 Lo que se nota**
+- Instagram ya no se descarga al abrir el sitio: empieza a cargar cuando la sección está a una pantalla de distancia (sin botón).
+- La pantalla de bienvenida termina con el logo viajando a su lugar en la barra, en vez de subir como cortina; también si se salta a media escritura.
+- Los precios y títulos rojos del Menú se aclaran un poco en modo oscuro (de 3.5:1 a 4.56:1 de contraste, para leerse mejor). Botones y marca, igual.
+
+**🔧 Seguridad y SEO**
+- Reservaciones, contacto, eventos y boletín llevan defensas contra bots: un campo oculto que, si viene lleno, finge éxito sin enviar nada,
+  y Cloudflare Turnstile listo pero **apagado** hasta que haya llave y el backend lo valide (cabecera `CF-Turnstile-Token`, un token nuevo por intento).
+- Cada página tiene su título y descripción (en español e inglés). La 404, los pedidos y el seguimiento llevan `noindex`.
+- Pendiente del dominio final: canonical, sitemap, `og:image` absoluta y datos del restaurante para Google.
+
+**⚙️ Interno**
+- Las páginas de pedidos se descargan solo al entrar a ellas (ahorro pequeño, ~15 KB: al abrir se descargan ~423 KB de JS, 131 KB comprimidos).
+
+---
+
+## v5.4: revisión técnica, fase 2 (21 nov 2026)
+
+**🟢 Lo que se nota**
+- Si una página falla al dibujarse ya no queda en blanco: aparece "Algo salió mal" con los teléfonos de las dos sucursales, "Recargar la página" e "Ir al inicio".
+- **Reservaciones con hasta una semana de anticipación** (5 días hábiles). Todos los días posibles son botones; se quitó "Otra fecha".
+- **Eventos y catering con hasta un mes de anticipación.** Para fechas más lejanas se pide llamar.
+
+**🔧 Corregido**
+- Dos clics rápidos ya no mandan dos veces un formulario.
+- Eventos usa la fecha de Durango, no la del visitante.
+
+**⚙️ Interno**
+- Los límites viven en `negocio.js` (`RESERVACIONES.maxDiasHabilesAdelante`, `EVENTOS_MAX_MESES`).
+- Nueva lista de pendientes del backend: `docs/PENDIENTES_BACKEND.md`.
+
+---
+
+## v5.3: revisión técnica, fase 1 (21 nov 2026)
+
+**🔧 Corregido**
+- En celular, abrir y cerrar el menú sin elegir nada ya no regresa la página al inicio.
+- Contacto, boletín y eventos piden un teléfono de 10 dígitos y lo mandan solo con números (antes aceptaban `+++++++`).
+- El Menú solo dice "Precios actualizados al …" si el panel manda la fecha; si no, "Precios sujetos a cambio; confírmalos en tu sucursal".
+- Los mensajes técnicos del servidor ("property … should not exist") se cambian por uno claro para el cliente.
+- "Bolsa de trabajo" es un botón y su aviso se cierra con Esc y no deja salir el foco.
+- Sin el punto doble en "11:30 a. m..".
+
+**⚙️ Interno**
+- Dependencias de compilación actualizadas (`npm audit fix`: vite, postcss, nanoid, source-map-js).
+- Fuera 8 fotos que no se usaban (~1.4 MB).
+
+---
+
+## v5.2: pantallas grandes y limpieza
+
+**🟢 Lo que se nota**
+- **Monitores grandes:** desde 2000 px todo escala hasta 125 % (monitores de 32") en vez de dejar una columna angosta, y el hero llena la primera pantalla.
+- **Videos en alta calidad** desde 1600 px; teléfonos y laptops siguen con los ligeros. Herramienta: `scripts/video.swift`.
+- Aviso "Muy pronto, nuestro propio envío a domicilio" en A domicilio.
+
+**🔧 Corregido (pedidos propios, aún apagados)**
+- El checkout ya no se queda en "Calculando tu total…" si la cotización falla, y no deja confirmar con un total viejo.
+- La propina solo se cobra a domicilio.
+- La calle y el pin del mapa siempre son la misma dirección.
+- Las reservaciones no aceptan fechas ni horas que ya pasaron.
+
+**⚙️ Interno**
+- Se quitaron el sitio HTML anterior (`legacy/`) y la API Express con su panel (`server.js`, `panel/`, `data/`), que el sitio ya no usaba. Siguen en el historial de git (v3.x).
+
+---
+
+## v5.1: ajustes móviles y pedidos propios en demo
+
+- Ajustes de la versión móvil.
+- **Pedidos a domicilio propios en modo demo** (apagados en producción): Menú en modo pedido, checkout, seguimiento, términos de venta y el contrato para el backend (`docs/BACKEND.md` §7).
+- Cabeceras de seguridad en `vercel.json`.
+
+## v5.0: rediseño completo
+
+- Rediseño completo de escritorio.
+- Rutas reales (`react-router-dom`).
+- Menú 100 % desde el panel, con respaldo y aviso de precios.
+- Formularios conectados al backend, con las mismas validaciones del servidor.
+- Inglés y modo claro.
+- Transiciones entre páginas, tema e idioma; barra que se esconde al bajar; carruseles con trackpad y arrastre.
+
+---
+
+## Versiones anteriores
+
+| Versión | Cambios |
+|---|---|
+| **v4.0** | Migración a React SPA (Vite). Componentes y hooks; sin manipulación directa del DOM. |
+| **v3.1** | Menú hamburguesa, responsive móvil, swipe en carruseles, `prefers-reduced-motion`. |
+| **v3.0** | Panel admin (`/panel`), API REST Express, `data/menu.json` editable, SEO. |
+| **v2.0** | Sitio completo: 7 páginas estáticas. |
+| **v1.0** | Commit inicial: Chiltepin Plaza Real. |
