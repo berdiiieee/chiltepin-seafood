@@ -67,7 +67,7 @@ La zona horaria del negocio es la de Durango: `America/Monterrey` (sin horario d
 
 - [ ] **Boletín: correo ya suscrito** → `409` con "Este correo ya está suscrito" (o `200` sin duplicar).
 
-- [ ] **Antibots (Cloudflare Turnstile) en los formularios públicos.** El sitio lo deja listo en la siguiente fase,
+- [ ] **Antibots (Cloudflare Turnstile) en los formularios públicos.** El sitio ya lo tiene listo,
   pero **apagado**: mientras no esté la llave pública `VITE_TURNSTILE_SITE_KEY` en Vercel, no se muestra nada ni se
   manda ninguna cabecera y todo sigue como hoy. Se enciende cuando el backend ya valide el token.
   - **Endpoints:** `POST /api/reservas`, `/api/contacto`, `/api/catering` y `/api/boletin` (y `/api/pedidos`
@@ -80,6 +80,10 @@ La zona horaria del negocio es la de Durango: `America/Monterrey` (sin horario d
     encendido, responder `400` con `"No pudimos comprobar que no eres un robot. Intenta de nuevo."` sin guardar
     nada.
   - Cada token sirve **una sola vez**; el sitio pide uno nuevo en cada intento.
+  - **Con llave, el botón de enviar espera el token** ("Verificando…"). Si Turnstile no carga (bloqueador de anuncios,
+    sin red), da error o no entrega token en 10 s, el botón se libera y la petición **sale sin la cabecera**: el sitio
+    no depende de Turnstile. Si el backend la exige, esas personas recibirán el `400` de arriba; es la decisión
+    correcta de seguridad, solo hay que saber que puede pasar.
   - **Llaves de prueba de Cloudflare** (no necesitan cuenta): llave pública que siempre pasa
     `1x00000000000000000000AA`; secreta que siempre pasa `1x0000000000000000000000000000000AA`; secreta que siempre
     falla `2x0000000000000000000000000000000AA`. Con la secreta de prueba, cualquier token es válido:
