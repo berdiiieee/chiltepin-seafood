@@ -14,7 +14,7 @@ const Sucursal = ({ s, i }) => {
     <article className={`suc-ubica reveal reveal-up${i ? ' delay-2' : ''}`}>
       <Link to={`/horarios/${s.id}`} className="suc-ubica-foto" aria-label={t('comun.verDetallesDe', { nombre: s.nombre })}>
         {/* Portada: el local completo por fuera (los interiores van en el detalle) */}
-        <img {...fotoProps(s.portada || fotos[0], '(max-width: 700px) 100vw, 50vw')} alt={t('comun.fachadaDe', { nombre: s.nombre })} decoding="async" />
+        <img {...fotoProps(s.portada || fotos[0], '(max-width: 800px) 100vw, 50vw')} alt={t('comun.fachadaDe', { nombre: s.nombre })} decoding="async" />
       </Link>
       <h2 className="suc-ubica-nombre">{s.nombre}</h2>
       <p className="suc-ubica-dir">{s.direccion[0]}<br />{s.direccion[1]}</p>

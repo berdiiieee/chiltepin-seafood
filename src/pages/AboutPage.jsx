@@ -21,7 +21,7 @@ const AboutPage = () => {
             <p className="intro-text"><Negritas texto={t('historia.c1P2')} /></p>
           </div>
           <div className="foto-recta hist-foto reveal reveal-up delay-2">
-            <img {...fotoProps('/img/sucursales/plaza-real/cuadros.jpg', '(max-width: 900px) 100vw, 50vw')} alt={t('historia.cuadrosAlt')} loading="lazy" decoding="async" />
+            <img {...fotoProps('/img/sucursales/plaza-real/cuadros.jpg', '(max-width: 1100px) 100vw, 50vw')} alt={t('historia.cuadrosAlt')} loading="lazy" decoding="async" />
           </div>
         </section>
       </div>
@@ -36,7 +36,7 @@ const AboutPage = () => {
       <div className="container">
         <section className="home-seccion home-nosotros hist-capitulo hist-invertido">
           <div className="foto-recta reveal reveal-up">
-            <img {...fotoProps('/img/acercade/origennombre.jpg', '(max-width: 900px) 100vw, 50vw')} alt={t('historia.chileAlt')} loading="lazy" decoding="async" />
+            <img {...fotoProps('/img/acercade/origennombre.jpg', '(max-width: 1100px) 100vw, 50vw')} alt={t('historia.chileAlt')} loading="lazy" decoding="async" />
           </div>
           <div className="nosotros-texto reveal reveal-up delay-2">
             <p className="eyebrow">{t('historia.c2Eyebrow')}</p>

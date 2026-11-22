@@ -55,7 +55,7 @@ const SoloApps = ({ t }) => (
       </p>
     </div>
     <div className="delivery-foto reveal reveal-up delay-2">
-      <img {...fotoProps('/img/menu/img_menu.jpg', '(max-width: 900px) 100vw, 50vw')} alt={t('domicilio.fotoAlt')} />
+      <img {...fotoProps('/img/menu/img_menu.jpg', '(max-width: 1100px) 100vw, 50vw')} alt={t('domicilio.fotoAlt')} />
     </div>
   </section>
 );
@@ -131,7 +131,7 @@ const ConPedidos = () => {
         </div>
 
         <div className="delivery-foto reveal reveal-up delay-2">
-          <img {...fotoProps('/img/menu/img_menu.jpg', '(max-width: 900px) 100vw, 50vw')} alt={t('domicilio.fotoAlt')} />
+          <img {...fotoProps('/img/menu/img_menu.jpg', '(max-width: 1100px) 100vw, 50vw')} alt={t('domicilio.fotoAlt')} />
         </div>
       </section>
 
