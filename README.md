@@ -193,6 +193,7 @@ Resumen:
 
 | Versión | De qué trató |
 |---|---|
+| **v5.6.1** | Correcciones de la auditoría de la v5.6: puntos del carrusel del Inicio, campo trampa y orden para encender Turnstile |
 | **v5.6** | Limpieza, calidad y rendimiento: fotos en WebP, ESLint + Vitest + CI, react-router 7, arreglo de 360 px |
 | **v5.5** | Revisión técnica, fase 3: Instagram al acercarse, splash con el logo a la barra, antibots, SEO por página |
 | **v5.4** | Revisión técnica, fase 2: pantalla de error, candado de doble envío, límites de fecha de reservas y eventos |

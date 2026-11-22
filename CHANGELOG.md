@@ -8,6 +8,21 @@ README enlaza aquí. El detalle de cada cambio está en los commits, que describ
 
 ---
 
+## v5.6.1: correcciones de la auditoría de la v5.6 (22 nov 2026)
+
+**🔧 Corregido**
+- **Carrusel del Inicio:** los puntos ya se pueden tocar en celular. Su área táctil más grande (20 × 24 px) quedaba
+  recortada por un `overflow: hidden`, así que en la práctica medían 14 × 4 px. Los otros carruseles ya estaban bien.
+- **Campo trampa de los formularios:** nombre sin significado para el navegador y marcas para que los gestores de
+  contraseñas no lo llenen. Si el autocompletado lo llenaba, el formulario fingía éxito y el envío real se perdía.
+
+**⚙️ Interno**
+- `docs/PENDIENTES_BACKEND.md`: el orden para encender Turnstile **no** se puede invertir. Si el backend no permite la
+  cabecera `CF-Turnstile-Token` en CORS, el navegador bloquea todos los formularios. Se agregó cómo comprobar con `curl`
+  la petición previa (OPTIONS) que hace el navegador.
+
+---
+
 ## v5.6: limpieza, calidad y rendimiento (21 nov 2026)
 
 Sin cambios de diseño: el sitio se ve igual, pesa menos y está mejor protegido contra errores.
