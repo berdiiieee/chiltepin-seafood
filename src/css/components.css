@@ -2136,3 +2136,9 @@ header .dropdown-separador { display: block; padding: 10px 18px 4px; margin-top:
   .titulo-seccion { font-size: min(2.2rem, 10.5vw); }
   .delivery-apps { flex-wrap: wrap; gap: 8px 20px; }
 }
+
+/* Monitores de más de 2560 px (ultra anchos de 3440, 4K al 100 %): el texto y las columnas siguen creciendo un
+   poco (hasta 24 px de base) en vez de quedar una columna angosta en medio; hasta 2560 px nada cambia */
+@media (min-width: 2561px) {
+  html { font-size: clamp(16px, 0.78vw, 24px); }
+}
