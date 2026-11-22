@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useT } from '../context/Preferencias';
 import { buscarSucursal } from '../config/negocio';
-import { PEDIDOS_ACTIVOS } from '../config/api';
+import { PEDIDOS_ACTIVOS, SITIO_URL } from '../config/api';
+import { urlCanonica } from '../utils/seoEstatico';
 
 // SEO por página: título, meta description y og:title/og:description distintos en cada ruta (y en el idioma
 // elegido), y noindex en lo que no debe aparecer en Google (404, pedidos, seguimiento). Se llama una sola vez
@@ -64,5 +65,15 @@ export function useTituloPagina() {
     const robots = document.head.querySelector('meta[name="robots"][data-seo]');
     if (noindex) ponerMeta('meta[name="robots"][data-seo]', { name: 'robots', 'data-seo': '' }, 'noindex, nofollow');
     else robots?.remove();
+    // Canonical por página, solo con dominio (VITE_SITE_URL) y en lo indexable
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (SITIO_URL && !noindex) {
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonical);
+      }
+      canonical.setAttribute('href', urlCanonica(SITIO_URL, pathname, search));
+    } else canonical?.remove();
   }, [pathname, search, t, idioma]);
 }

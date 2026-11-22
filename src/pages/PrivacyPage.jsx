@@ -126,8 +126,8 @@ const PrivacyPage = () => {
         <p>
           Este sitio no usa cookies propias de rastreo ni de publicidad. Guarda en tu navegador una copia de las
           fotos de la página para que cargue más rápido; esa copia no contiene datos personales. La página de
-          horarios muestra un mapa de Google Maps y el sitio usa tipografías de Google Fonts, por lo que Google
-          puede recibir datos técnicos como tu dirección IP, conforme a su propia política de privacidad. La página de inicio muestra publicaciones incrustadas de Instagram; al abrirla, Instagram (Meta) puede recibir datos técnicos de tu visita, como tu dirección IP, y usar sus propias cookies, conforme a su política de privacidad.
+          horarios muestra un mapa de Google Maps, por lo que Google puede recibir datos técnicos como tu dirección
+          IP, conforme a su propia política de privacidad. Las tipografías se sirven desde este mismo sitio. La página de inicio muestra publicaciones incrustadas de Instagram; al abrirla, Instagram (Meta) puede recibir datos técnicos de tu visita, como tu dirección IP, y usar sus propias cookies, conforme a su política de privacidad.
         </p>
         {PEDIDOS_ACTIVOS && (
           <p>

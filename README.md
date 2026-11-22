@@ -18,7 +18,7 @@ proyecto (`https://backend-chiltepin.onrender.com`).
 | Bundler | Vite |
 | Rutas | `react-router-dom` v7 (`BrowserRouter`) |
 | Estilos | CSS plano con variables (`src/css/styles.css` + `src/css/components.css`) |
-| Tipografías | Google Fonts: Anton (títulos), Oswald (navegación), Lora (texto) |
+| Tipografías | Anton (títulos), Oswald (navegación), Lora (texto), servidas desde el propio sitio con Fontsource |
 | Animaciones | CSS + View Transitions API (cambio de página, tema e idioma) |
 | Backend | API externa en Render (ver [`docs/BACKEND.md`](docs/BACKEND.md)) |
 | Calidad | ESLint 9 · Vitest · GitHub Actions (lint + pruebas + build en cada PR) |
@@ -46,12 +46,13 @@ npm run imagenes   # genera los WebP de cada foto de public/img (ver «Imágenes
 | `VITE_HERO_DESDE_PANEL` | `true` para que el carrusel del Inicio use las fotos del panel (sección `carrusel`). Por defecto usa las fotos locales |
 | `VITE_PEDIDOS` | Pedidos a domicilio propios: `off` (por defecto), `demo` (simulado) u `on` (backend real). **En producción se queda en `off`** hasta que el servicio esté listo |
 | `VITE_GOOGLE_MAPS_KEY` · `VITE_TURNSTILE_SITE_KEY` | Llaves públicas para los pedidos (mapa de la dirección y antibots). Opcionales en la demo |
+| `VITE_SITE_URL` | Dominio final, con `https` y sin `/` al final (`https://chiltepin.com`). Con él: canonical por página, `og:image` absoluta, `sitemap.xml`, `robots.txt` con el sitemap y los datos del restaurante para Google. Vacío = nada de eso |
 
 ## Despliegue (Vercel)
 
 - **Build:** `npm run build`. **Salida:** `dist/`.
 - `vercel.json` manda todas las rutas a `index.html` (SPA) y define caché larga para `/assets` e imágenes.
-- **Variable en Vercel:** `VITE_API_URL`. **No** pongas `VITE_PEDIDOS` en producción hasta que los pedidos estén listos.
+- **Variables en Vercel:** `VITE_API_URL` y, en cuanto exista el dominio, `VITE_SITE_URL` (en Production). **No** pongas `VITE_PEDIDOS` en producción hasta que los pedidos estén listos.
 - `vercel.json` también manda cabeceras de seguridad; la Content-Security-Policy está en modo *Report-Only* (ver `docs/BACKEND.md` §7.10).
 - **CORS:** el backend debe permitir el dominio del sitio, porque en producción el navegador lo llama directo.
 
@@ -179,7 +180,8 @@ Todo respeta *"reducir movimiento"* del sistema.
 
 - **Datos del dueño:** número de WhatsApp, responsable legal y fecha final del aviso de privacidad, fotos en alta
   resolución (las actuales son de baja resolución) y confirmar cifras ("200+ clientes por día").
-- **Dominio final:** con él se cierra el SEO (`og:image` absoluta, canonical, sitemap, datos del restaurante para Google).
+- **Dominio final:** el SEO ya está listo; al tener el dominio solo hay que poner `VITE_SITE_URL` en Vercel (Production)
+  y volver a desplegar. Después, dar de alta el sitemap en Google Search Console.
 - **Backend:** CORS para el dominio final, validar en el servidor las reglas de reservación (lunes a viernes,
   horario) y aceptar `idioma` en los formularios (ver `docs/BACKEND.md`).
 
@@ -194,6 +196,7 @@ Resumen:
 | Versión | De qué trató |
 |---|---|
 | **v5.7.1** | Pedidos a domicilio (apagados): mapa, Turnstile del checkout, seguimiento, hora vencida, cancelar y resumen |
+| **v5.7** | Tipografías desde el propio sitio y SEO listo para el dominio (`VITE_SITE_URL`: canonical, sitemap, datos del restaurante) |
 | **v5.6.1** | Correcciones de la auditoría de la v5.6: puntos del carrusel del Inicio, campo trampa y orden para encender Turnstile |
 | **v5.6** | Limpieza, calidad y rendimiento: fotos en WebP, ESLint + Vitest + CI, react-router 7, arreglo de 360 px |
 | **v5.5** | Revisión técnica, fase 3: Instagram al acercarse, splash con el logo a la barra, antibots, SEO por página |

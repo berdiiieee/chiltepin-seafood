@@ -1,4 +1,5 @@
 // Ajustes de lo que se manda al backend. Ver docs/BACKEND.md.
+import { normalizarSitio } from '../utils/seoEstatico';
 
 // Mandar el idioma en que se llenó el formulario ('es' | 'en') en reservas, contacto, catering y boletín.
 // APAGADO: hoy el backend rechaza campos que no conoce ("property idioma should not exist").
@@ -23,3 +24,8 @@ export const PEDIDOS_ACTIVOS = PEDIDOS !== 'off';
 export const GOOGLE_MAPS_KEY = import.meta.env.VITE_GOOGLE_MAPS_KEY || '';
 // Cloudflare Turnstile (antibots). Vacía = no se muestra; el backend decide si lo exige.
 export const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || '';
+
+// Dominio final del sitio (p. ej. https://chiltepin.com). Con él, cada página lleva su canonical y el build agrega
+// sitemap, robots.txt con el sitemap, og:image absoluta y los datos del restaurante (ver vite.config.js).
+// Vacío = nada de eso; el sitio funciona igual.
+export const SITIO_URL = normalizarSitio(import.meta.env.VITE_SITE_URL);

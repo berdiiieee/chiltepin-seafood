@@ -28,7 +28,28 @@ de la auditoría del 20 nov que solo dependían del sitio; las que dependen del 
   avisa si cambiaron respecto a la vista previa.
 
 **⚙️ Interno**
-- `importesDelServidor` en `src/data/pedido.js`, con 4 pruebas nuevas (53 en total).
+- `importesDelServidor` en `src/data/pedido.js`, con 4 pruebas nuevas.
+
+---
+
+## v5.7: tipografías propias y SEO listo para el dominio (22 nov 2026)
+
+Sin cambios de diseño: las letras se ven igual.
+
+**🟢 Lo que se nota**
+- Las tipografías (Anton, Oswald y Lora) se sirven desde el propio sitio en vez de Google Fonts: abrir la página ya
+  no conecta al visitante con Google. Mismos pesos que antes. El aviso de privacidad se actualizó.
+
+**🔧 SEO (se enciende con el dominio)**
+- Nueva variable `VITE_SITE_URL`. Con el dominio final, el sitio agrega canonical por página y el build agrega
+  `og:image` con dirección completa (la que usan WhatsApp y Facebook), `sitemap.xml`, `robots.txt` con el sitemap y
+  los datos de las dos sucursales para Google (schema.org/Restaurant: dirección, coordenadas, teléfono, horario,
+  menú y redes). Sin la variable, todo queda como antes.
+
+**⚙️ Interno**
+- `@fontsource/anton`, `@fontsource/oswald` y `@fontsource/lora`.
+- `src/utils/seoEstatico.js` con las funciones del SEO (las usan `vite.config.js` y `useTituloPagina`) y 9 pruebas nuevas.
+- La CSP conserva `fonts.googleapis.com` y `fonts.gstatic.com`: los usa Google Maps cuando se encienden los pedidos.
 
 ---
 
