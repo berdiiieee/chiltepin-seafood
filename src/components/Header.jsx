@@ -4,6 +4,7 @@ import { toPath } from '../routes';
 import { SUCURSALES } from '../config/negocio';
 import { useT } from '../context/Preferencias';
 import { PEDIDOS_ACTIVOS } from '../config/api';
+import { CONSULTA_HAMBURGUESA, coincide } from '../utils/cortes';
 
 const Header = ({ onReservationClick, onNavigate }) => {
   const { t } = useT();
@@ -59,14 +60,14 @@ const Header = ({ onReservationClick, onNavigate }) => {
 
   const handleNavClick = (e, page) => {
     e.preventDefault();
-    if (window.innerWidth <= 1100) closeAll(false);
+    if (coincide(CONSULTA_HAMBURGUESA)) closeAll(false);
     if (onNavigate) onNavigate(page);
   };
 
   // El nombre de la sección siempre lleva a su página; en móvil, la flecha de al lado abre el submenú
   const handleDropbtnClick = (e, page) => {
     e.preventDefault();
-    if (window.innerWidth <= 1100) closeAll(!page);
+    if (coincide(CONSULTA_HAMBURGUESA)) closeAll(!page);
     if (page && onNavigate) onNavigate(page);
   };
 
@@ -113,7 +114,7 @@ const Header = ({ onReservationClick, onNavigate }) => {
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth > 1100) closeAll();
+      if (!coincide(CONSULTA_HAMBURGUESA)) closeAll();
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);

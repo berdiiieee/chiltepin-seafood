@@ -13,6 +13,7 @@ import { SUCURSALES, TELEFONO, EVENTOS_MAX_MESES } from '../config/negocio';
 import { useT } from '../context/Preferencias';
 import { useAntibot } from '../hooks/useAntibot';
 import { soloDigitos, telefonoValido } from '../utils/telefono';
+import { CONSULTA_MOVIL, coincide } from '../utils/cortes';
 
 // Límites de invitados. El backend acepta 10–500; por ahora el dueño quiere tope de 100
 // (sin decirlo en pantalla: a los grupos más grandes se les invita a llamar).
@@ -209,7 +210,7 @@ const EventsPage = ({ initialTipo, onReservationClick }) => {
   const irACotizar = () => {
     const bloque = document.getElementById('cotizar');
     if (!bloque) return;
-    const movil = window.innerWidth <= 700;
+    const movil = coincide(CONSULTA_MOVIL);
     const objetivo = movil ? bloque.querySelector('form') || bloque : bloque.querySelector('.nosotros-texto') || bloque;
     const barra = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 80;
     const y = objetivo.getBoundingClientRect().top + window.scrollY - barra - (movil ? 20 : 36);
