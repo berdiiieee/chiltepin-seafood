@@ -463,6 +463,8 @@ const en = {
     aUnaHora: 'At a time today',
     hora: 'Time',
     errHora: 'Choose a time.',
+    horaVencida: 'That time is no longer available. Choose another one.',
+    preciosActualizados: "Some prices changed: we're showing the branch's prices, which are the ones you'll pay.",
     calle: 'Street and number',
     interior: 'Apt / unit',
     colonia: 'Neighborhood',

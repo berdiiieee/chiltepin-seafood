@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { clave, normalizarSecciones, normalizarPromos } from '../data/menuNormalizar';
-import { sePuedePedir, esAlcohol, distanciaKm, sucursalParaUbicacion, dinero, catalogoPedido } from '../data/pedido';
+import { sePuedePedir, esAlcohol, distanciaKm, sucursalParaUbicacion, dinero, catalogoPedido, importesDelServidor } from '../data/pedido';
 import { indiceDia } from '../i18n/menu';
 
 describe('normalizar menú del panel', () => {
@@ -42,6 +42,31 @@ describe('normalizar menú del panel', () => {
     expect(indiceDia('Miércoles')).toBe(3);
     expect(indiceDia('dom')).toBe(0);
     expect(indiceDia('xyz')).toBe(-1);
+  });
+});
+
+describe('resumen del checkout con los importes del servidor', () => {
+  const locales = [
+    { clave: 'p:2', importe: 130 },
+    { clave: 'promo:1', importe: 65 },
+  ];
+
+  it('empareja por clave aunque el servidor cambie el orden', () => {
+    const servidor = [{ clave: 'promo:1', importe: 70 }, { clave: 'p:2', importe: 140 }];
+    expect(importesDelServidor(locales, servidor)).toEqual([140, 70]);
+  });
+
+  it('sin clave, empareja por posición', () => {
+    expect(importesDelServidor(locales, [{ importe: 150 }, { importe: 65 }])).toEqual([150, 65]);
+  });
+
+  it('si el servidor no manda importe válido, se queda el de la vista previa', () => {
+    expect(importesDelServidor(locales, [{ importe: 'x' }, {}])).toEqual([130, 65]);
+  });
+
+  it('si las líneas no coinciden (algo se agotó) o no hay cotización, no inventa importes', () => {
+    expect(importesDelServidor(locales, [{ importe: 130 }])).toBeNull();
+    expect(importesDelServidor(locales, undefined)).toBeNull();
   });
 });
 

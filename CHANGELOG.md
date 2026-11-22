@@ -8,6 +8,30 @@ README enlaza aquí. El detalle de cada cambio está en los commits, que describ
 
 ---
 
+## v5.7.1: pedidos a domicilio, correcciones del front (22 nov 2026)
+
+Los pedidos siguen apagados en producción (`VITE_PEDIDOS=off`): el visitante no nota nada. Son las fallas de pedidos
+de la auditoría del 20 nov que solo dependían del sitio; las que dependen del backend siguen en
+`docs/PENDIENTES_BACKEND.md` §3.
+
+**🔧 Corregido**
+- **Mapa en blanco (P-02):** al pasar de "A domicilio" a "Paso a recoger" y regresar, el mapa quedaba ligado a un
+  contenedor que ya no existía. Ahora se suelta al salir y se crea uno nuevo al volver.
+- **Turnstile en el checkout (P-03):** usa el mismo `useAntibot` que los formularios. El botón espera el token
+  ("Verificando…") y, si el pedido falla, se pide un token nuevo para el reintento (cada token sirve una sola vez).
+- **Seguimiento sin reintento (P-07):** si la primera consulta fallaba (servidor dormido), la página se quedaba en
+  error. Ahora vuelve a consultar cada 15 s, tiene "Intentar de nuevo" y no encima consultas.
+- **Hora programada vencida (P-08):** si la hora elegida sale de la ventana con el reloj, se quita y se avisa "Esa
+  hora ya no está disponible", en lugar de mandarla y que el servidor la rechace.
+- **Cancelar y resumen (P-10):** si cancelar responde 409 (el pedido ya entró a cocina), se trae el estado real, se
+  quita el botón y el aviso se queda a la vista. El resumen del checkout muestra los importes que cobra el servidor y
+  avisa si cambiaron respecto a la vista previa.
+
+**⚙️ Interno**
+- `importesDelServidor` en `src/data/pedido.js`, con 4 pruebas nuevas.
+
+---
+
 ## v5.7: tipografías propias y SEO listo para el dominio (22 nov 2026)
 
 Sin cambios de diseño: las letras se ven igual.
