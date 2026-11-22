@@ -24,11 +24,19 @@ La zona horaria del negocio es la de Durango: `America/Monterrey` (sin horario d
   porque Vite hace de proxy.
   - Permitir el dominio final exacto, con y sin `www`, y los de vista previa de Vercel si se van a usar.
   - Métodos `GET, POST, OPTIONS`; cabeceras `Content-Type`, `Idempotency-Key`, `CF-Turnstile-Token`.
+    Al 22 nov 2026 el backend solo permite `Content-Type,Authorization`: falta agregar las otras dos.
   - Seguir rechazando orígenes desconocidos (hoy lo hace bien).
   - Cómo probar:
     ```sh
     curl -s -D - -o /dev/null -H "Origin: https://chiltepin.com" https://backend-chiltepin.onrender.com/api/menu | grep -i access-control
     # Debe salir: access-control-allow-origin: https://chiltepin.com
+
+    # La petición previa (OPTIONS) que hace el navegador antes de cada envío con cabeceras propias:
+    curl -s -D - -o /dev/null -X OPTIONS https://backend-chiltepin.onrender.com/api/reservas \
+      -H "Origin: https://chiltepin.com" -H "Access-Control-Request-Method: POST" \
+      -H "Access-Control-Request-Headers: content-type,cf-turnstile-token,idempotency-key" | grep -i access-control
+    # Debe salir access-control-allow-origin: https://chiltepin.com
+    # y access-control-allow-headers con CF-Turnstile-Token e Idempotency-Key
     ```
 
 - [ ] **Reservaciones: validar fecha y hora en el servidor** (`POST /api/reservas`). Hoy el backend solo revisa el
@@ -92,9 +100,12 @@ La zona horaria del negocio es la de Durango: `America/Monterrey` (sin horario d
       -d secret=1x0000000000000000000000000000000AA -d response=XXXX.DUMMY.TOKEN.XXXX
     # {"success":true,...}
     ```
-  - **Orden para encenderlo:** (1) el backend valida y se despliega en Render, (2) avisas, (3) el front pone la
-    llave pública en Vercel. Si se invierte el orden, no se rompe nada: el backend solo recibiría una cabecera
-    que todavía no revisa.
+  - **Orden para encenderlo:** (1) el backend permite la cabecera `CF-Turnstile-Token` en CORS (§1), valida el
+    token y se despliega en Render; (2) se comprueba la petición previa con el `curl` de §1; (3) avisas; (4) el front
+    pone la llave pública en Vercel. **No se puede invertir:** con la llave puesta, el sitio manda
+    `CF-Turnstile-Token` en cada envío, y si esa cabecera no está en `Access-Control-Allow-Headers` el navegador
+    bloquea la petición antes de mandarla. Reservaciones, contacto, eventos y boletín fallarían todos con
+    "No pudimos conectar". En desarrollo no se nota porque Vite hace de proxy.
   - **Campo trampa:** el sitio también tendrá un campo oculto que solo llenan los bots; se revisa en el navegador y
     **nunca se manda** (el backend rechaza campos desconocidos), así que no hay que hacer nada.
   - Mientras tanto, mantener el límite de intentos por IP (`429`), que hoy funciona.
