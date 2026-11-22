@@ -14,11 +14,12 @@ import { useCarrito } from '../context/Carrito';
 import { useDomicilio, ventanaPara } from '../hooks/useDomicilio';
 import { cotizarPedido, crearPedido, nuevoIdIntento } from '../api/pedidos';
 import { mensajeError } from '../api/errores';
-import { dinero } from '../data/pedido';
+import { dinero, importesDelServidor } from '../data/pedido';
 import { formatoHora } from '../utils/horario';
 import { nombreSucursal } from '../utils/googleMaps';
 import { AVISO_PRIVACIDAD_RUTA, SUCURSALES, TELEFONO } from '../config/negocio';
 import { useEsMovil } from '../hooks/useEsMovil';
+import { useAntibot } from '../hooks/useAntibot';
 
 const LLAVE_DATOS = 'chiltepin-mis-datos';
 const leerDatos = () => { try { return JSON.parse(localStorage.getItem(LLAVE_DATOS)) || null; } catch { return null; } };
@@ -62,7 +63,9 @@ export default function CheckoutPage() {
   const [cotizando, setCotizando] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState('');
-  const [turnstile, setTurnstile] = useState('');
+  // Turnstile como en los formularios públicos: el botón espera el token y se pide uno nuevo tras cada intento
+  // (cada token sirve una sola vez). Aquí no va el campo trampa: el pedido ya exige datos que un bot no inventa.
+  const bot = useAntibot();
   const intento = useRef(nuevoIdIntento());
   // Identidad de la dirección elegida (cambia con cada búsqueda, texto nuevo o "Usar mi ubicación"; no al afinar el pin)
   const lugarPrevio = useRef(c.entrega?.lugar ?? 0);
@@ -120,6 +123,17 @@ export default function CheckoutPage() {
   const total = cotVigente?.total ?? null;
   const telSucursal = SUCURSALES.find(s => s.id === entrega?.sucursal)?.telefono || TELEFONO;
 
+  // La hora elegida sale de la ventana con el reloj (o al cambiar de sucursal): se quita y se avisa, para que el
+  // pedido no se mande con una hora que el servidor va a rechazar
+  const horasDisponibles = ventana ? ventana.horas.join('|') : null;
+  useEffect(() => {
+    if (cuando !== 'hora' || !hora || horasDisponibles == null) return;
+    if (!horasDisponibles.split('|').includes(hora)) {
+      setHora('');
+      setErrores(x => ({ ...x, hora: t('pedido.horaVencida') }));
+    }
+  }, [horasDisponibles, hora, cuando]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!c.activo) return null;
 
   if (!c.lineas.length) {
@@ -144,6 +158,7 @@ export default function CheckoutPage() {
       if (dir.colonia.trim().length < 2) e.colonia = t('pedido.errColonia');
     }
     if (cuando === 'hora' && !hora) e.hora = t('pedido.errHora');
+    else if (cuando === 'hora' && ventana && !ventana.horas.includes(hora)) e.hora = t('pedido.horaVencida');
     const nombre = datos.nombre.trim().replace(/[’‘]/g, "'").replace(/\s+/g, ' ');
     if (nombre.length < 3) e.nombre = t('reservas.errNombre');
     else if (/[^\p{L}\s.'-]/u.test(nombre)) e.nombre = t('reservas.errNombreLetras');
@@ -158,7 +173,7 @@ export default function CheckoutPage() {
 
   const enviar = async ev => {
     ev.preventDefault();
-    if (enviando || !cotVigente) return;
+    if (enviando || !cotVigente || bot.esperando) return;
     const e = validar();
     setErrores(e);
     setErrorEnvio('');
@@ -192,7 +207,7 @@ export default function CheckoutPage() {
     try { if (recordar) localStorage.setItem(LLAVE_DATOS, JSON.stringify({ nombre, telefono, email })); else localStorage.removeItem(LLAVE_DATOS); } catch { /* nada */ }
     setEnviando(true);
     try {
-      const r = await crearPedido(cuerpo, { idempotencia: intento.current, turnstile });
+      const r = await crearPedido(cuerpo, { idempotencia: intento.current, turnstile: bot.cabeceras()?.['CF-Turnstile-Token'] });
       c.terminar(r.token);
       const pago = metodo === 'tarjeta' ? urlDePagoSegura(r.pagoUrl) : null;
       if (pago && !pago.startsWith('/')) { window.location.assign(pago); return; }
@@ -200,6 +215,7 @@ export default function CheckoutPage() {
     } catch (err) {
       setErrorEnvio(mensajeError(err, t, idioma, { telefono: telSucursal }));
       setEnviando(false);
+      bot.reiniciar(); // el token ya se gastó: el reintento necesita uno nuevo
     }
   };
 
@@ -208,6 +224,9 @@ export default function CheckoutPage() {
     : total == null ? t('pedido.cotizando')
     : t(metodo === 'tarjeta' ? 'pedido.pagar' : 'pedido.confirmar', { total: dinero(total, idioma) });
   const noDisponible = cotVigente?.disponible === false;
+  // El resumen muestra lo que cobra el servidor; si su subtotal no es el de la vista previa, se avisa
+  const importes = cotVigente ? importesDelServidor(c.lineas, cotVigente.lineas) : null;
+  const preciosCambiaron = cotVigente != null && cotVigente.disponible !== false && Number(cotVigente.subtotal) !== c.subtotal;
 
   return (
     <main className="container">
@@ -344,7 +363,7 @@ export default function CheckoutPage() {
             </label>
             {errores.terminos && <span className="field-error visible" role="alert">{errores.terminos}</span>}
             <AvisoFormulario datos={t('pedido.avisoDatos')} finalidad={t('pedido.avisoFinalidad')} />
-            <Turnstile onToken={setTurnstile} />
+            <Turnstile onToken={bot.ponerToken} onFallo={bot.ponerFallo} reinicio={bot.reinicio} />
 
             {(errorEnvio || noDisponible) && (
               <div className="checkout-error" role="alert">
@@ -362,8 +381,8 @@ export default function CheckoutPage() {
             )}
             <AvisoEspera activo={enviando} />
             <div className="form-abierto-acciones">
-              <button type="submit" className="btn-principal" disabled={enviando || estado !== 'abierto' || !cotVigente || noDisponible}>
-                {enviando ? t('pedido.enviando') : etiquetaBoton}
+              <button type="submit" className="btn-principal" disabled={enviando || estado !== 'abierto' || !cotVigente || noDisponible || bot.esperando}>
+                {enviando ? t('pedido.enviando') : bot.esperando ? t('formularios.verificando') : etiquetaBoton}
               </button>
               <Link className="ev-enlace" to="/menu">{t('pedido.volverCarta')}</Link>
             </div>
@@ -378,13 +397,14 @@ export default function CheckoutPage() {
               <span>{total != null ? dinero(total, idioma) : '…'}</span>
             </summary>
             <ul className="pedido-lineas pedido-lineas-chico">
-              {c.lineas.map(l => (
+              {c.lineas.map((l, i) => (
                 <li key={l.clave}>
                   <span className="pedido-linea-nombre">{l.cantidad}× {(idioma === 'en' && l.nombre_en) || l.nombre}{l.nota && <small>{l.nota}</small>}</span>
-                  <span className="pedido-linea-importe">{dinero(l.importe, idioma)}</span>
+                  <span className="pedido-linea-importe">{dinero(importes?.[i] ?? l.importe, idioma)}</span>
                 </li>
               ))}
             </ul>
+            {preciosCambiaron && <p className="checkout-ayuda" role="status">{t('pedido.preciosActualizados')}</p>}
             <dl className="pedido-totales" aria-live="polite" aria-busy={cotizando}>
               <div><dt>{t('pedido.subtotal')}</dt><dd>{dinero(cotVigente?.subtotal ?? c.subtotal, idioma)}</dd></div>
               {entrega?.tipo === 'domicilio' && <div><dt>{t('pedido.envio')}</dt><dd>{dinero(cotVigente?.envio ?? entrega.envio, idioma)}</dd></div>}

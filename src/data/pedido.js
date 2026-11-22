@@ -72,6 +72,20 @@ export function sucursalParaUbicacion(ubicacion, sucursalesConfig) {
   return mejor;
 }
 
+/**
+ * Importe de cada línea del carrito según la cotización del servidor (el que se cobra), para que el resumen cuadre
+ * con el total. Empareja por `clave` si el servidor la manda; si no, por posición. Si las listas no tienen las mismas
+ * líneas (algo se agotó), devuelve null y el resumen se queda con la vista previa; el aviso de la cotización lo explica.
+ */
+export function importesDelServidor(lineasLocales, lineasServidor) {
+  if (!Array.isArray(lineasServidor) || lineasServidor.length !== lineasLocales.length) return null;
+  const porClave = new Map(lineasServidor.filter(l => l?.clave).map(l => [l.clave, l]));
+  return lineasLocales.map((l, i) => {
+    const importe = Number((porClave.get(l.clave) ?? lineasServidor[i])?.importe);
+    return Number.isFinite(importe) ? importe : l.importe;
+  });
+}
+
 /** Pesos -> "$1,250" (sin centavos si es entero) */
 export function dinero(n, idioma = 'es') {
   const v = Number(n) || 0;

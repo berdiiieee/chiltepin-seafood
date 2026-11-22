@@ -70,7 +70,16 @@ export default function SelectorEntrega({ config, inicial, onCambio, idBase = 'e
       sesion.current = await nuevaSesion();
       setMapaListo(true);
     }).catch(() => setAviso(t('pedido.ubicacionError')));
-    return () => { vivo = false; };
+    return () => {
+      vivo = false;
+      // Con "Paso a recoger" el contenedor del mapa se desmonta: se suelta este mapa para crear uno nuevo al
+      // volver a domicilio (si no, quedaría ligado al contenedor viejo y se vería en blanco).
+      if (mapa.current) {
+        window.google?.maps?.event?.clearInstanceListeners(mapa.current);
+        mapa.current = null;
+      }
+      setMapaListo(false);
+    };
   }, [tipo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ubicación de una dirección nueva (búsqueda, sugerencia o GPS). Arrastrar el mapa NO pasa por aquí.

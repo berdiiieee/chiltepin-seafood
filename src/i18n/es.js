@@ -440,6 +440,8 @@ const es = {
     aUnaHora: 'A una hora de hoy',
     hora: 'Hora',
     errHora: 'Elige una hora.',
+    horaVencida: 'Esa hora ya no está disponible. Elige otra.',
+    preciosActualizados: 'Algunos precios cambiaron: te mostramos los de la sucursal, que son los que se cobran.',
     calle: 'Calle y número',
     interior: 'Interior',
     colonia: 'Colonia',

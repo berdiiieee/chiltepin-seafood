@@ -2,7 +2,7 @@
 // quien tiene el enlace ve el pedido, así que se muestra lo mínimo y la página no se indexa ni filtra su URL.
 // También es la URL de regreso de Mercado Pago: el estado del pago SIEMPRE se le pregunta al backend,
 // nunca se cree lo que diga la URL (?status=approved).
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import CabeceraPagina from '../components/CabeceraPagina';
 import { useT } from '../context/Preferencias';
@@ -49,14 +49,23 @@ export default function SeguimientoPage() {
   const [noExiste, setNoExiste] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
   const [cancelando, setCancelando] = useState(false);
+  // Por qué no se pudo cancelar: aparte de `falla`, porque la consulta que sigue (exitosa) limpia `falla`
+  const [falloCancelar, setFalloCancelar] = useState('');
 
-  const consultar = useCallback(signal => consultarPedido(token, signal)
-    .then(p => { setPedido(p); setFalla(''); })
-    .catch(err => {
-      if (err?.name === 'AbortError') return;
-      if (err?.status === 404) setNoExiste(true);
-      else setFalla(mensajeError(err, t, idioma));
-    }), [token, t, idioma]);
+  // Una consulta a la vez: con el servidor dormido una puede tardar hasta 60 s y no deben encimarse
+  const enCurso = useRef(false);
+  const consultar = useCallback(signal => {
+    if (enCurso.current) return Promise.resolve();
+    enCurso.current = true;
+    return consultarPedido(token, signal)
+      .then(p => { setPedido(p); setFalla(''); })
+      .catch(err => {
+        if (err?.name === 'AbortError') return;
+        if (err?.status === 404) setNoExiste(true);
+        else setFalla(mensajeError(err, t, idioma));
+      })
+      .finally(() => { enCurso.current = false; });
+  }, [token, t, idioma]);
 
   useEffect(() => {
     if (!valido) return undefined;
@@ -65,15 +74,16 @@ export default function SeguimientoPage() {
     return () => ctl.abort();
   }, [valido, consultar]);
 
-  // Consulta periódica mientras no esté en un estado final y la pestaña esté visible
+  // Consulta periódica mientras no esté en un estado final y la pestaña esté visible. También corre si la primera
+  // consulta falló (p. ej. el servidor estaba dormido): así la página se recupera sola sin que el cliente recargue.
   const final = pedido && ESTADOS_FINALES.includes(pedido.estado);
   useEffect(() => {
-    if (!valido || !pedido || final) return undefined;
+    if (!valido || noExiste || final) return undefined;
     const id = setInterval(() => { if (!document.hidden) consultar(); }, CADA_MS);
     const alVolver = () => { if (!document.hidden) consultar(); };
     document.addEventListener('visibilitychange', alVolver);
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', alVolver); };
-  }, [valido, pedido, final, consultar]);
+  }, [valido, noExiste, final, consultar]);
 
   // Ya terminó: deja de ofrecer "Ver mi pedido en curso"
   useEffect(() => {
@@ -90,8 +100,14 @@ export default function SeguimientoPage() {
 
   const cancelar = async () => {
     setCancelando(true);
-    try { setPedido(await cancelarPedido(token)); setConfirmando(false); }
-    catch (err) { setFalla(mensajeError(err, t, idioma)); }
+    setFalloCancelar('');
+    try { setPedido(await cancelarPedido(token)); }
+    catch (err) {
+      setFalloCancelar(mensajeError(err, t, idioma));
+      // Si ya no se podía cancelar (409, p. ej. ya entró a cocina), se trae el estado real para quitar el botón
+      consultar();
+    }
+    setConfirmando(false);
     setCancelando(false);
   };
 
@@ -132,6 +148,7 @@ export default function SeguimientoPage() {
               <p className="seguimiento-intro">{t('pedido.segIntro')}</p>
               {suc && <p>{t('pedido.dudas', { sucursal: suc.nombreCorto })} <a href={suc.telefonoLink}>{suc.telefono}</a></p>}
               {falla && <p className="field-error visible" role="alert">{falla}</p>}
+              {falloCancelar && <p className="field-error visible" role="alert">{falloCancelar}</p>}
 
               {pedido.puedeCancelar && (confirmando ? (
                 <p className="seguimiento-cancelar">
@@ -164,7 +181,12 @@ export default function SeguimientoPage() {
           </div>
         </section>
       )}
-      {!pedido && falla && <section className="home-seccion"><p className="field-error visible" role="alert">{falla}</p></section>}
+      {!pedido && falla && (
+        <section className="home-seccion">
+          <p className="field-error visible" role="alert">{falla}</p>
+          <button type="button" className="link-flecha" onClick={() => consultar()}>{t('pedido.reintentar')} <span aria-hidden="true">→</span></button>
+        </section>
+      )}
     </main>
   );
 }
