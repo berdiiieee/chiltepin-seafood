@@ -2076,3 +2076,18 @@ header .dropdown-separador { display: block; padding: 10px 18px 4px; margin-top:
   .home-nosotros .counter-grid { flex-wrap: wrap; row-gap: 20px; }
   .home-nosotros .counter-item:nth-child(3) { padding-left: 0; border-left: 0; }
 }
+
+/* ======================================================================
+   CUALQUIER TAMAÑO DE VENTANA (22 nov 2026): ventanas angostas o bajas, tablets y celulares en horizontal.
+   Solo se tocan franjas que no estaban cubiertas; lo aprobado (celular en vertical y escritorio desde
+   1280 px) se ve igual. Cortes compartidos con el JS en src/utils/cortes.js.
+   ====================================================================== */
+
+/* Barra de escritorio entre 1101 y 1279 px (ventana angosta, iPad horizontal): "Reservar mesa" se partía en
+   dos renglones. El espacio entre enlaces crece de 22 px (1101) hasta lo de siempre (~41 px en 1280). */
+@media (min-width: 1101px) and (max-width: 1279px) {
+  header nav { gap: calc(22px + (100vw - 1101px) * 0.106); }
+}
+@media (min-width: 1101px) {
+  header nav > a, header nav .dropbtn, header .btn-reservations { white-space: nowrap; }
+}
