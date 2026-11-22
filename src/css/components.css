@@ -2096,3 +2096,12 @@ header .dropdown-separador { display: block; padding: 10px 18px 4px; margin-top:
 @media (min-width: 701px) and (max-width: 1100px) {
   .reels-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
+
+/* Pantallas táctiles de cualquier ancho (tablets): los enlaces chicos crecen hacia afuera para el dedo
+   sin mover nada (en celular ya estaba); el nombre de la otra sucursal se ve sin "hover" */
+@media (pointer: coarse) {
+  .link-flecha, .suc-dato-enlace, .ev-enlace, .sellos a, .bloque-reserva-extra a, .link-hero, .pie-tel, .pie-flecha { position: relative; }
+  .link-flecha::after, .suc-dato-enlace::after, .ev-enlace::after, .sellos a::after, .bloque-reserva-extra a::after,
+  .link-hero::after, .pie-tel::after, .pie-flecha::after { content: ''; position: absolute; inset: -12px -6px; }
+  .cabecera-siguiente-nombre { opacity: 1; transform: none; }
+}
