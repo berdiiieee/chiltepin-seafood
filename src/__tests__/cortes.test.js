@@ -15,4 +15,7 @@ describe('cortes de diseño (CSS y JS iguales)', () => {
     expect(CONSULTA_TABLET).toBe('(min-width: 701px) and (max-width: 1100px)');
     expect(CONSULTA_HAMBURGUESA).toBe('(max-width: 1100px)');
   });
+  it('el minificador no se come `backdrop-filter: none` (con el prefijo -webkit- a mano lo borraba y el menú se cortaba)', () => {
+    expect(css).not.toMatch(/backdrop-filter:\s*none;\s*-webkit-backdrop-filter:\s*none/);
+  });
 });
